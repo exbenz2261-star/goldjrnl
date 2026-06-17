@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GOLDJRNL — Dashboard (แบ่งช่อง)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+Thai:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4f3ec;
+  --panel:#ffffff;
+  --ink:#0d0d0b;
+  --muted:#6b6b63;
+  --lime:#c2f542;
+  --lime-active:#e3f5b6;
+  --lime-soft:#eef7d6;
+  --gold:#e8a13a;
+  --line:#0d0d0b;
+  --line-soft:rgba(13,13,11,.12);
+  --shadow:#0d0d0b;
+  --hover:#f0f0e6;
+  --up:#2f9d4f;
+  --down:#d8483f;
+  --bw:2.5px;
+  --sh:8px;
+  --mono:'JetBrains Mono',monospace;
+  --disp:'Space Grotesk',sans-serif;
+  --thai:'Noto Sans Thai',sans-serif;
+}
+body.dark{
+  --paper:#0c0c0a;
+  --panel:#16160f;
+  --ink:#f2f2ee;
+  --muted:#8a8a82;
+  --lime-active:#2b3a10;
+  --lime-soft:#1c2608;
+  --line:#f2f2ee;
+  --line-soft:rgba(242,242,238,.14);
+  --lime:#cdf25f;
+  --shadow:#cdf25f;
+  --hover:#1d1d14;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:var(--disp);font-size:16px;line-height:1.5;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden}
+#dots{position:fixed;inset:0;z-index:0;pointer-events:none;display:block}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1320px;margin:0 auto;padding:0 26px;position:relative;z-index:1}
+.th{font-family:var(--thai)}
+.mono{font-family:var(--mono);text-transform:uppercase;letter-spacing:.14em;font-size:11.5px;font-weight:500}
+
+/* ── HEADER (locked) ── */
+.topbar{position:sticky;top:0;z-index:100;padding:20px 0 16px;background:var(--paper)}
+header.hdr{display:flex;align-items:stretch;background:var(--panel);
+  border:var(--bw) solid var(--line);box-shadow:var(--sh) var(--sh) 0 var(--shadow)}
+.hdr > *{border-right:var(--bw) solid var(--line)}
+.hdr > *:last-child{border-right:none}
+.h-brand{display:flex;align-items:center;gap:12px;padding:0 24px;min-height:78px;font-weight:700;font-size:22px;letter-spacing:.02em;border-right:none}
+.goldcandle{position:relative;display:inline-block;width:34px;height:32px;border:2.5px solid var(--ink);border-radius:4px;flex-shrink:0;
+  background:linear-gradient(135deg,#ffe9a8,#f0b94e 55%,#d98f2c);box-shadow:2px 2px 0 var(--ink);overflow:hidden}
+.goldcandle i{position:absolute;bottom:6px;width:5px;background:#7a4a13;border-radius:1px}
+.goldcandle .c1{left:5px;height:9px}
+.goldcandle .c2{left:13px;height:17px}
+.goldcandle .c3{left:21px;height:12px}
+body.dark .goldcandle{border-color:#0d0d0b}
+.goldbar{position:relative;display:inline-block;width:34px;height:22px;border:2px solid var(--ink);border-radius:3px;
+  background:linear-gradient(135deg,#ffe9a8 0%,#f0b94e 45%,#d98f2c 70%,#c47e22 100%);box-shadow:1px 1px 0 var(--ink);flex-shrink:0}
+.goldbar::after{content:"";position:absolute;top:3px;left:4px;width:9px;height:3px;border-radius:2px;background:rgba(255,255,255,.7)}
+body.dark .goldbar{border-color:#0d0d0b}
+.h-price{display:flex;flex-direction:column;justify-content:center;padding:0 22px;min-width:200px;border-right:none}
+.h-price .tk{font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;color:var(--muted)}
+.h-price .pv{font-family:var(--mono);font-weight:700;font-size:23px;letter-spacing:.01em;color:var(--ink);display:flex;align-items:baseline;gap:8px}
+.h-price .up{font-size:12px;color:var(--up);font-weight:700}
+.h-spacer{flex:1;border-right:none}
+.h-nav{display:flex}
+.h-nav a{display:flex;align-items:center;justify-content:center;padding:0 17px;
+  font-family:var(--mono);text-transform:uppercase;letter-spacing:.12em;font-size:12px;font-weight:500;color:var(--ink);
+  border-left:var(--bw) solid var(--line);white-space:nowrap;transition:background .12s}
+.h-nav a:hover{background:var(--hover)}
+.h-nav a.active{background:var(--panel);font-weight:700}
+.h-nav a.thai{font-family:var(--thai);text-transform:none;letter-spacing:0;font-weight:500;font-size:14px}
+.h-toggle{width:58px;display:flex;align-items:center;justify-content:center;background:var(--panel);cursor:pointer;font-size:18px;transition:background .12s;filter:grayscale(1) contrast(1.1)}
+body.dark .h-toggle{filter:none}
+.h-toggle:hover{background:var(--hover)}
+.h-burger{display:none;width:60px;align-items:center;justify-content:center;background:var(--panel);cursor:pointer;flex-direction:column;gap:5px}
+.h-burger span{display:block;width:24px;height:2.5px;background:var(--ink);transition:transform .2s,opacity .2s}
+header.hdr.open .h-burger span:nth-child(1){transform:translateY(7.5px) rotate(45deg)}
+header.hdr.open .h-burger span:nth-child(2){opacity:0}
+header.hdr.open .h-burger span:nth-child(3){transform:translateY(-7.5px) rotate(-45deg)}
+.h-badge{width:64px;display:flex;align-items:center;justify-content:center;background:var(--panel)}
+
+/* ── PAGE TITLE ── */
+.dash-top{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:14px;padding:30px 0 22px}
+.dash-top h1{font-size:clamp(30px,4vw,46px);font-weight:700;letter-spacing:-.02em}
+.dash-top .sub{font-family:var(--thai);font-size:14px;color:var(--muted);margin-top:4px}
+.dash-top .when{font-family:var(--mono);text-transform:uppercase;letter-spacing:.14em;font-size:11px;color:var(--muted)}
+
+/* ── BENTO GRID (แบ่งช่อง) ── */
+.dash{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;padding:0 0 70px}
+.s2{grid-column:span 2}.s3{grid-column:span 3}.s4{grid-column:span 4}
+.panel{background:var(--panel);border:var(--bw) solid var(--line);box-shadow:var(--sh) var(--sh) 0 var(--shadow);
+  display:flex;flex-direction:column}
+.p-head{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:var(--bw) solid var(--line)}
+.p-head .t{font-family:var(--mono);text-transform:uppercase;letter-spacing:.13em;font-size:11px;font-weight:700}
+.p-head .a{font-family:var(--mono);font-size:10px;color:var(--muted)}
+.p-body{padding:18px;flex:1}
+
+/* KPI */
+.kpi{padding:20px 18px;display:flex;flex-direction:column;gap:8px}
+.kpi .k-l{font-family:var(--thai);font-size:13px;color:var(--muted)}
+.kpi .k-v{font-family:var(--mono);font-weight:700;font-size:clamp(24px,2.6vw,32px);line-height:1.05;letter-spacing:-.02em}
+.kpi .k-d{font-family:var(--mono);font-size:12px;font-weight:700}
+.up{color:var(--up)}.down{color:var(--down)}
+
+/* equity chart */
+.chart{width:100%;height:230px;display:block}
+.chart .grid-l{stroke:var(--line-soft);stroke-width:1}
+.chart .area{fill:var(--lime);opacity:.18}
+.chart .line{fill:none;stroke:var(--ink);stroke-width:2.5;vector-effect:non-scaling-stroke}
+.chart .pt{fill:var(--ink)}
+
+/* donut */
+.donut-wrap{display:flex;align-items:center;gap:20px}
+.donut{width:118px;height:118px;border-radius:50%;flex-shrink:0;position:relative;
+  background:conic-gradient(var(--lime) 0 68%, var(--hover) 68% 100%);border:2.5px solid var(--line)}
+.donut::after{content:"";position:absolute;inset:20px;border-radius:50%;background:var(--panel);border:2.5px solid var(--line)}
+.donut .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:1}
+.donut .c b{font-family:var(--mono);font-size:24px;font-weight:700;line-height:1}
+.donut .c span{font-family:var(--thai);font-size:11px;color:var(--muted)}
+.legend{font-family:var(--thai);font-size:13px;display:flex;flex-direction:column;gap:10px}
+.legend i{display:inline-block;width:11px;height:11px;border:2px solid var(--line);margin-right:8px;vertical-align:middle}
+.legend .win i{background:var(--lime)}.legend .loss i{background:var(--hover)}
+
+/* table */
+.tbl{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:12.5px}
+.tbl th{text-align:left;font-size:10px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;
+  padding:0 18px 12px;border-bottom:var(--bw) solid var(--line)}
+.tbl td{padding:12px 18px;border-bottom:1px solid var(--line-soft)}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .side{font-weight:700}
+.tag{display:inline-block;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.06em;
+  padding:3px 8px;border:2px solid var(--line)}
+.tag.buy{background:var(--lime)}
+.tag.sell{background:transparent}
+
+/* coach list */
+.coach{font-family:var(--thai);font-size:14px;display:flex;flex-direction:column;gap:14px}
+.coach li{list-style:none;display:flex;gap:12px;line-height:1.55}
+.coach li::before{content:"";width:9px;height:9px;background:var(--lime);border:2px solid var(--line);flex-shrink:0;margin-top:5px}
+
+/* news list */
+.news{display:flex;flex-direction:column}
+.news .row{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line-soft);font-family:var(--thai);font-size:13.5px}
+.news .row:last-child{border-bottom:none}
+.news .tm{font-family:var(--mono);font-size:11px;color:var(--muted);min-width:46px}
+.news .imp{margin-left:auto;font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.05em;padding:3px 7px;border:2px solid var(--line)}
+.news .imp.high{background:var(--gold)}
+.news .imp.mid{background:var(--lime)}
+
+@media(max-width:1080px){
+  .h-spacer{display:none}
+  .h-price{min-width:0;flex:1}
+  .h-burger{display:flex}
+  .h-nav{position:absolute;top:100%;left:-2.5px;right:-2.5px;flex-direction:column;background:var(--panel);
+    border:var(--bw) solid var(--line);box-shadow:var(--sh) var(--sh) 0 var(--shadow);display:none;z-index:90}
+  header.hdr.open .h-nav{display:flex}
+  .h-nav a{border-left:none;border-bottom:var(--bw) solid var(--line);justify-content:flex-start;padding:16px 22px;min-height:54px}
+  .h-nav a:last-child{border-bottom:none}
+  .dash{grid-template-columns:repeat(2,1fr)}
+  .s2,.s3,.s4{grid-column:span 2}
+}
+@media(max-width:560px){
+  .h-brand{font-size:18px;padding:0 16px}
+  .h-price .pv{font-size:18px}
+  .dash{grid-template-columns:1fr}
+  .s2,.s3,.s4{grid-column:span 1}
+  .donut-wrap{flex-direction:column;align-items:flex-start}
+}
+</style>
+</head>
+<body>
+<canvas id="dots"></canvas>
+
+<!-- HEADER -->
+<div class="wrap topbar">
+  <header class="hdr" id="hdr">
+    <div class="h-brand"><span class="goldcandle"><i class="c1"></i><i class="c2"></i><i class="c3"></i></span><a href="index.html" style="color:inherit">GOLDJRNL</a></div>
+    <div class="h-price">
+      <span class="tk">XAU/USD</span>
+      <span class="pv">2,387.40 <span class="up">▲0.62%</span></span>
+    </div>
+    <div class="h-spacer"></div>
+    <nav class="h-nav">
+      <a class="active">Dashboard</a>
+      <a href="analytics.html">Analytics</a>
+      <a href="stats.html">Stats</a>
+      <a class="thai" href="news.html">ปฏิทินข่าว</a>
+      <a class="thai" href="coach.html">โค้ช AI</a>
+      <a class="home" href="index.html" title="หน้าหลัก" aria-label="หน้าหลัก"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 11 L12 4 L21 11"/><path d="M5 9.5 V20 H19 V9.5"/><path d="M10 20 V14 H14 V20"/></svg></a>
+    </nav>
+    <div class="h-toggle" id="modeBtn" title="สลับโหมดมืด/สว่าง">🌙</div>
+    <div class="h-burger" id="burger"><span></span><span></span><span></span></div>
+  </header>
+</div>
+
+<!-- PAGE TITLE -->
+<div class="wrap dash-top">
+  <div>
+    <h1>Dashboard</h1>
+    <div class="sub">ภาพรวมพอร์ต XAU/USD · อัปเดตล่าสุด 16 มิ.ย. 2026</div>
+  </div>
+  <div class="when">⦿ Live · GMT+7</div>
+</div>
+
+<!-- BENTO GRID -->
+<main class="wrap dash">
+
+  <!-- KPI row -->
+  <div class="panel kpi">
+    <span class="k-l">ยอดพอร์ต</span>
+    <span class="k-v">$48,920</span>
+    <span class="k-d up">▲ $1,240 (เดือนนี้)</span>
+  </div>
+  <div class="panel kpi">
+    <span class="k-l">กำไรวันนี้</span>
+    <span class="k-v up">+$486</span>
+    <span class="k-d up">▲ 1.01%</span>
+  </div>
+  <div class="panel kpi">
+    <span class="k-l">Win rate</span>
+    <span class="k-v">68%</span>
+    <span class="k-d up">▲ 3% จากสัปดาห์ก่อน</span>
+  </div>
+  <div class="panel kpi">
+    <span class="k-l">ไม้ที่เปิดอยู่</span>
+    <span class="k-v">3</span>
+    <span class="k-d down">2 BUY · 1 SELL</span>
+  </div>
+
+  <!-- Equity curve -->
+  <div class="panel s3">
+    <div class="p-head"><span class="t">Equity Curve · 30 วัน</span><span class="a">+11.2% MTD</span></div>
+    <div class="p-body">
+      <svg class="chart" viewBox="0 0 600 200" preserveAspectRatio="none">
+        <line class="grid-l" x1="0" y1="50"  x2="600" y2="50"/>
+        <line class="grid-l" x1="0" y1="100" x2="600" y2="100"/>
+        <line class="grid-l" x1="0" y1="150" x2="600" y2="150"/>
+        <path class="area" d="M0,170 L40,160 L80,165 L120,140 L160,150 L200,120 L240,130 L280,100 L320,112 L360,80 L400,95 L440,60 L480,72 L520,46 L560,56 L600,30 L600,200 L0,200 Z"/>
+        <path class="line" d="M0,170 L40,160 L80,165 L120,140 L160,150 L200,120 L240,130 L280,100 L320,112 L360,80 L400,95 L440,60 L480,72 L520,46 L560,56 L600,30"/>
+        <circle class="pt" cx="600" cy="30" r="4"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Win/Loss donut -->
+  <div class="panel s1">
+    <div class="p-head"><span class="t">Win / Loss</span><span class="a">เดือนนี้</span></div>
+    <div class="p-body">
+      <div class="donut-wrap">
+        <div class="donut"><div class="c"><b>68%</b><span>ชนะ</span></div></div>
+        <div class="legend">
+          <span class="win"><i></i>ชนะ 34 ไม้</span>
+          <span class="loss"><i></i>แพ้ 16 ไม้</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent trades -->
+  <div class="panel s2">
+    <div class="p-head"><span class="t">ไม้ล่าสุด</span><span class="a">ดูทั้งหมด →</span></div>
+    <div class="p-body" style="padding:18px 0 6px">
+      <table class="tbl">
+        <thead><tr><th>เวลา</th><th>ทิศทาง</th><th>Lot</th><th>ผล (R)</th><th>P/L</th></tr></thead>
+        <tbody>
+          <tr><td>14:32</td><td><span class="tag buy">BUY</span></td><td>0.50</td><td class="up">+2.1R</td><td class="up">+$210</td></tr>
+          <tr><td>11:05</td><td><span class="tag sell">SELL</span></td><td>0.30</td><td class="up">+1.4R</td><td class="up">+$98</td></tr>
+          <tr><td>09:48</td><td><span class="tag buy">BUY</span></td><td>0.40</td><td class="down">−1.0R</td><td class="down">−$80</td></tr>
+          <tr><td>เมื่อวาน</td><td><span class="tag buy">BUY</span></td><td>0.20</td><td class="up">+3.2R</td><td class="up">+$256</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- AI Coach -->
+  <div class="panel s1">
+    <div class="p-head"><span class="t">โค้ช AI</span><span class="a">สรุปวันนี้</span></div>
+    <div class="p-body">
+      <ul class="coach">
+        <li>วินัยดีขึ้น — ตั้ง SL ครบทุกไม้ติดต่อกัน 8 วัน</li>
+        <li>ระวังช่วง 20:30 ข่าวแรง อย่าเพิ่ง lot หนัก</li>
+        <li>ไม้ที่ถือนานเกิน 4 ชม. ส่วนใหญ่ขาดทุน ลองตัดเร็วขึ้น</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- News calendar -->
+  <div class="panel s1">
+    <div class="p-head"><span class="t">ปฏิทินข่าว</span><span class="a">วันนี้</span></div>
+    <div class="p-body" style="padding:6px 18px 14px">
+      <div class="news">
+        <div class="row"><span class="tm">19:30</span><span>US Core CPI</span><span class="imp high">HIGH</span></div>
+        <div class="row"><span class="tm">20:30</span><span>Fed Speech</span><span class="imp high">HIGH</span></div>
+        <div class="row"><span class="tm">21:00</span><span>Crude Inventories</span><span class="imp mid">MID</span></div>
+        <div class="row"><span class="tm">23:00</span><span>DXY Close</span><span class="imp mid">MID</span></div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+// ── โหมดมืด / สว่าง ──
+(() => {
+  const btn = document.getElementById('modeBtn');
+  const apply = dark => {
+    document.body.classList.toggle('dark', dark);
+    btn.textContent = dark ? '☀️' : '🌙';
+    try { localStorage.setItem('gj-theme', dark ? 'dark' : 'light'); } catch (e) {}
+  };
+  apply((() => { try { return localStorage.getItem('gj-theme') === 'dark'; } catch (e) { return false; } })());
+  btn.addEventListener('click', () => apply(!document.body.classList.contains('dark')));
+
+  const hdr = document.getElementById('hdr'), burger = document.getElementById('burger');
+  burger.addEventListener('click', () => hdr.classList.toggle('open'));
+  hdr.querySelectorAll('.h-nav a').forEach(a => a.addEventListener('click', () => hdr.classList.remove('open')));
+})();
+
+// ── ลูกเล่นเมาส์ (dot grid) ──
+(() => {
+  const canvas = document.getElementById('dots');
+  const ctx = canvas.getContext('2d');
+  const GAP = 26, RADIUS = 150, PUSH = 16, CONNECT = 46;
+  let dots = [], w = 0, h = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const mouse = { x: -9999, y: -9999 };
+  function build() {
+    w = window.innerWidth; h = window.innerHeight;
+    canvas.width = w * dpr; canvas.height = h * dpr;
+    canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    dots = [];
+    for (let y = GAP / 2; y < h; y += GAP)
+      for (let x = GAP / 2; x < w; x += GAP)
+        dots.push({ ox: x, oy: y, x, y });
+  }
+  window.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+  window.addEventListener('mouseleave', () => { mouse.x = mouse.y = -9999; });
+  window.addEventListener('resize', build);
+  function render() {
+    ctx.clearRect(0, 0, w, h);
+    const dark = document.body.classList.contains('dark');
+    const BASE = dark ? [242, 242, 238] : [13, 13, 11];
+    const NEAR = [194, 245, 66];
+    const lineRGB = dark ? '194,245,66' : '13,13,11';
+    const baseAlpha = dark ? 0.10 : 0.16;
+    const active = [];
+    for (const d of dots) {
+      const dx = d.ox - mouse.x, dy = d.oy - mouse.y;
+      const dist = Math.hypot(dx, dy);
+      let tx = d.ox, ty = d.oy, f = 0;
+      if (dist < RADIUS) {
+        f = 1 - dist / RADIUS;
+        const ang = Math.atan2(dy, dx);
+        tx = d.ox + Math.cos(ang) * f * PUSH;
+        ty = d.oy + Math.sin(ang) * f * PUSH;
+      }
+      d.x += (tx - d.x) * 0.15;
+      d.y += (ty - d.y) * 0.15;
+      d.f = f;
+      if (f > 0) active.push(d);
+    }
+    ctx.lineWidth = 1;
+    for (let i = 0; i < active.length; i++) {
+      const a = active[i];
+      for (let j = i + 1; j < active.length; j++) {
+        const b = active[j];
+        const len = Math.hypot(a.x - b.x, a.y - b.y);
+        if (len < CONNECT) {
+          const near = (a.f + b.f) / 2, fade = 1 - len / CONNECT;
+          ctx.strokeStyle = `rgba(${lineRGB},${near * fade * 0.5})`;
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        }
+      }
+    }
+    if (mouse.x > -9999) {
+      for (const d of active) {
+        ctx.strokeStyle = `rgba(120,160,20,${d.f * d.f * 0.5})`;
+        ctx.beginPath(); ctx.moveTo(mouse.x, mouse.y); ctx.lineTo(d.x, d.y); ctx.stroke();
+      }
+    }
+    for (const d of dots) {
+      const t = d.f, r = 1.1 + t * 2.4;
+      const alpha = baseAlpha + t * 0.7;
+      const cr = Math.round(BASE[0] + (NEAR[0] - BASE[0]) * t);
+      const cg = Math.round(BASE[1] + (NEAR[1] - BASE[1]) * t);
+      const cb = Math.round(BASE[2] + (NEAR[2] - BASE[2]) * t);
+      if (t > 0) { ctx.shadowBlur = t * 12; ctx.shadowColor = `rgba(194,245,66,${t})`; }
+      else { ctx.shadowBlur = 0; }
+      ctx.fillStyle = `rgba(${cr},${cg},${cb},${alpha})`;
+      ctx.beginPath(); ctx.arc(d.x, d.y, r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.shadowBlur = 0;
+    requestAnimationFrame(render);
+  }
+  build(); render();
+})();
+</script>
+</body>
+</html>

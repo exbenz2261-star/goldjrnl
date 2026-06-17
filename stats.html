@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GOLDJRNL — Real-time Stats</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+Thai:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4f3ec; --panel:#ffffff; --ink:#0d0d0b; --muted:#6b6b63;
+  --lime:#c2f542; --lime-active:#e3f5b6; --lime-soft:#eef7d6; --gold:#e8a13a;
+  --line:#0d0d0b; --line-soft:rgba(13,13,11,.12); --shadow:#0d0d0b; --hover:#f0f0e6;
+  --up:#2f9d4f; --down:#d8483f; --bw:2.5px; --sh:8px;
+  --mono:'JetBrains Mono',monospace; --disp:'Space Grotesk',sans-serif; --thai:'Noto Sans Thai',sans-serif;
+}
+body.dark{
+  --paper:#0c0c0a; --panel:#16160f; --ink:#f2f2ee; --muted:#8a8a82;
+  --lime-active:#2b3a10; --lime-soft:#1c2608; --line:#f2f2ee; --line-soft:rgba(242,242,238,.14);
+  --lime:#cdf25f; --shadow:#cdf25f; --hover:#1d1d14;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:var(--disp);font-size:16px;line-height:1.5;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden}
+#dots{position:fixed;inset:0;z-index:0;pointer-events:none;display:block}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1320px;margin:0 auto;padding:0 26px;position:relative;z-index:1}
+.th{font-family:var(--thai)}
+
+/* ── HEADER (locked) ── */
+.topbar{position:sticky;top:0;z-index:100;padding:20px 0 16px;background:var(--paper)}
+header.hdr{display:flex;align-items:stretch;background:var(--panel);
+  border:var(--bw) solid var(--line);box-shadow:var(--sh) var(--sh) 0 var(--shadow)}
+.hdr > *{border-right:var(--bw) solid var(--line)}
+.hdr > *:last-child{border-right:none}
+.h-brand{display:flex;align-items:center;gap:12px;padding:0 24px;min-height:78px;font-weight:700;font-size:22px;letter-spacing:.02em;border-right:none}
+.goldcandle{position:relative;display:inline-block;width:34px;height:32px;border:2.5px solid var(--ink);border-radius:4px;flex-shrink:0;
+  background:linear-gradient(135deg,#ffe9a8,#f0b94e 55%,#d98f2c);box-shadow:2px 2px 0 var(--ink);overflow:hidden}
+.goldcandle i{position:absolute;bottom:6px;width:5px;background:#7a4a13;border-radius:1px}
+.goldcandle .c1{left:5px;height:9px}
+.goldcandle .c2{left:13px;height:17px}
+.goldcandle .c3{left:21px;height:12px}
+body.dark .goldcandle{border-color:#0d0d0b}
+.goldbar{position:relative;display:inline-block;width:34px;height:22px;border:2px solid var(--ink);border-radius:3px;
+  background:linear-gradient(135deg,#ffe9a8 0%,#f0b94e 45%,#d98f2c 70%,#c47e22 100%);box-shadow:1px 1px 0 var(--ink);flex-shrink:0}
+.goldbar::after{content:"";position:absolute;top:3px;left:4px;width:9px;height:3px;border-radius:2px;background:rgba(255,255,255,.7)}
+body.dark .goldbar{border-color:#0d0d0b}
+.h-price{display:flex;flex-direction:column;justify-content:center;padding:0 22px;min-width:200px;border-right:none}
+.h-price .tk{font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;color:var(--muted)}
+.h-price .pv{font-family:var(--mono);font-weight:700;font-size:23px;letter-spacing:.01em;color:var(--ink);display:flex;align-items:baseline;gap:8px;font-variant-numeric:tabular-nums}
+.h-price .up{font-size:12px;color:var(--up);font-weight:700}
+.h-price .down{font-size:12px;color:var(--down);font-weight:700}
+.h-spacer{flex:1;border-right:none}
+.h-nav{display:flex}
+.h-nav a{display:flex;align-items:center;justify-content:center;padding:0 17px;
+  font-family:var(--mono);text-transform:uppercase;letter-spacing:.12em;font-size:12px;font-weight:500;color:var(--ink);
+  border-left:var(--bw) solid var(--line);white-space:nowrap;transition:background .12s}
+.h-nav a:hover{background:var(--hover)}
+.h-nav a.active{background:var(--panel);font-weight:700}
+.h-nav a.thai{font-family:var(--thai);text-transform:none;letter-spacing:0;font-weight:500;font-size:14px}
+.h-toggle{width:58px;display:flex;align-items:center;justify-content:center;background:var(--panel);cursor:pointer;font-size:18px;transition:background .12s;filter:grayscale(1) contrast(1.1)}
+body.dark .h-toggle{filter:none}
+.h-toggle:hover{background:var(--hover)}
+.h-burger{display:none;width:60px;align-items:center;justify-content:center;background:var(--panel);cursor:pointer;flex-direction:column;gap:5px}
+.h-burger span{display:block;width:24px;height:2.5px;background:var(--ink);transition:transform .2s,opacity .2s}
+header.hdr.open .h-burger span:nth-child(1){transform:translateY(7.5px) rotate(45deg)}
+header.hdr.open .h-burger span:nth-child(2){opacity:0}
+header.hdr.open .h-burger span:nth-child(3){transform:translateY(-7.5px) rotate(-45deg)}
+
+/* ── PAGE TITLE ── */
+.dash-top{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:14px;padding:30px 0 22px}
+.dash-top h1{font-size:clamp(30px,4vw,46px);font-weight:700;letter-spacing:-.02em}
+.dash-top h1 em{font-style:normal;color:var(--gold)}
+.dash-top .sub{font-family:var(--thai);font-size:14px;color:var(--muted);margin-top:4px}
+.dash-top .when{font-family:var(--mono);text-transform:uppercase;letter-spacing:.14em;font-size:11px;color:var(--up);
+  display:flex;align-items:center;gap:7px;font-weight:700}
+.dash-top .when .d{width:8px;height:8px;border-radius:50%;background:var(--up);animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:.25}}
+
+/* ── SECTION ── */
+.sec{padding:8px 0 30px}
+.sec-head{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+.sec-head h2{font-size:clamp(22px,3vw,30px);font-weight:700;letter-spacing:-.01em}
+.sec-head h2 em{font-style:normal;color:var(--gold)}
+.sec-num{font-family:var(--mono);text-transform:uppercase;letter-spacing:.16em;font-size:11px;color:var(--muted)}
+
+/* ── PANEL ── */
+.panel{background:var(--panel);border:var(--bw) solid var(--line);box-shadow:var(--sh) var(--sh) 0 var(--shadow);
+  display:flex;flex-direction:column}
+.p-head{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:var(--bw) solid var(--line)}
+.p-head .t{font-family:var(--mono);text-transform:uppercase;letter-spacing:.13em;font-size:11px;font-weight:700}
+.p-head .a{font-family:var(--mono);font-size:10px;color:var(--muted)}
+.p-body{padding:18px;flex:1}
+.up{color:var(--up)}.down{color:var(--down)}
+
+/* ── KPI STRIP ── */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-bottom:22px}
+.kpi{padding:18px 20px;position:relative;overflow:hidden}
+.kpi .l{font-family:var(--thai);font-size:12px;color:var(--muted)}
+.kpi .v{font-family:var(--mono);font-weight:700;font-size:30px;line-height:1.05;margin-top:8px;letter-spacing:-.02em;
+  font-variant-numeric:tabular-nums;transition:color .25s}
+.kpi .s{font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:6px}
+.flash-up{animation:fu .55s}.flash-down{animation:fd .55s}
+@keyframes fu{0%{background:rgba(47,157,79,.20)}100%{background:transparent}}
+@keyframes fd{0%{background:rgba(216,72,63,.20)}100%{background:transparent}}
+
+/* ── EQUITY + DD layout ── */
+.eq-grid{display:grid;grid-template-columns:1fr;gap:22px;margin-bottom:22px}
+svg.line{display:block;width:100%;overflow:visible}
+.eq-foot{display:grid;grid-template-columns:repeat(4,1fr);border-top:var(--bw) solid var(--line)}
+.eq-foot .c{padding:13px 18px;border-right:var(--bw) solid var(--line)}
+.eq-foot .c:last-child{border-right:none}
+.eq-foot .l{font-family:var(--thai);font-size:11px;color:var(--muted)}
+.eq-foot .v{font-family:var(--mono);font-weight:700;font-size:18px;margin-top:4px;font-variant-numeric:tabular-nums}
+
+/* ── R-MULTIPLE ── */
+.r-grid{display:grid;grid-template-columns:2fr 1fr;gap:22px}
+.rdist{display:flex;align-items:flex-end;gap:6px;height:180px;padding-top:10px}
+.rdist .bk{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px}
+.rdist .bk .bar{width:100%;border:2.5px solid var(--line);min-height:3px;box-shadow:3px 3px 0 var(--shadow);transition:height .4s}
+.rdist .bk .bar.pos{background:var(--lime)}
+.rdist .bk .bar.neg{background:var(--down)}
+.rdist .bk .cn{font-family:var(--mono);font-size:11px;font-weight:700}
+.rdist .bk .rl{font-family:var(--mono);font-size:10px;color:var(--muted)}
+.rstat{display:flex;flex-direction:column;gap:12px}
+.rstat .blk{border:var(--bw) solid var(--line);padding:14px 16px}
+.rstat .blk.hi{background:var(--lime-soft)}
+.rstat .blk .l{font-family:var(--thai);font-size:12px;color:var(--muted)}
+.rstat .blk .v{font-family:var(--mono);font-weight:700;font-size:24px;margin-top:5px;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+
+/* ── LIVE TRADE FEED ── */
+.feed{font-family:var(--mono);font-size:12.5px}
+.feed .row{display:grid;grid-template-columns:auto 1fr auto auto auto;gap:14px;align-items:center;
+  padding:11px 18px;border-bottom:1px solid var(--line-soft)}
+.feed .row:first-child{animation:slidein .5s}
+@keyframes slidein{0%{opacity:0;transform:translateY(-8px);background:var(--lime-soft)}100%{opacity:1}}
+.feed .row:last-child{border-bottom:none}
+.feed .tm{color:var(--muted);font-size:11px}
+.feed .sd{font-weight:700;font-size:10px;letter-spacing:.05em;padding:2px 7px;border:2px solid var(--line)}
+.feed .sd.buy{background:var(--lime)}.feed .sd.sell{background:var(--gold)}
+.feed .rr{font-weight:700}
+.feed .pl{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.feed-note{font-family:var(--thai);font-size:13px;color:var(--muted);margin-top:16px;line-height:1.7;
+  border-left:var(--bw) solid var(--gold);padding-left:14px}
+
+@media(max-width:1080px){
+  .h-spacer{display:none}
+  .h-price{min-width:0;flex:1}
+  .h-burger{display:flex}
+  .h-nav{position:absolute;top:100%;left:-2.5px;right:-2.5px;flex-direction:column;background:var(--panel);
+    border:var(--bw) solid var(--line);box-shadow:var(--sh) var(--sh) 0 var(--shadow);display:none;z-index:90}
+  header.hdr.open .h-nav{display:flex}
+  .h-nav a{border-left:none;border-bottom:var(--bw) solid var(--line);justify-content:flex-start;padding:16px 22px;min-height:54px}
+  .h-nav a:last-child{border-bottom:none}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .r-grid{grid-template-columns:1fr}
+  .eq-foot{grid-template-columns:repeat(2,1fr)}
+  .feed .row{grid-template-columns:auto 1fr auto;gap:10px}
+  .feed .tm,.feed .rr{display:none}
+}
+@media(max-width:560px){
+  .h-brand{font-size:18px;padding:0 16px}
+  .h-price .pv{font-size:18px}
+  .kpis{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<canvas id="dots"></canvas>
+
+<!-- HEADER -->
+<div class="wrap topbar">
+  <header class="hdr" id="hdr">
+    <div class="h-brand"><span class="goldcandle"><i class="c1"></i><i class="c2"></i><i class="c3"></i></span><a href="index.html" style="color:inherit">GOLDJRNL</a></div>
+    <div class="h-price">
+      <span class="tk">XAU/USD</span>
+      <span class="pv" id="hprice">2,387.40 <span class="up" id="hchg">▲0.62%</span></span>
+    </div>
+    <div class="h-spacer"></div>
+    <nav class="h-nav">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="analytics.html">Analytics</a>
+      <a class="active">Stats</a>
+      <a class="thai" href="news.html">ปฏิทินข่าว</a>
+      <a class="thai" href="coach.html">โค้ช AI</a>
+      <a class="home" href="index.html" title="หน้าหลัก" aria-label="หน้าหลัก"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 11 L12 4 L21 11"/><path d="M5 9.5 V20 H19 V9.5"/><path d="M10 20 V14 H14 V20"/></svg></a>
+    </nav>
+    <div class="h-toggle" id="modeBtn" title="สลับโหมดมืด/สว่าง">🌙</div>
+    <div class="h-burger" id="burger"><span></span><span></span><span></span></div>
+  </header>
+</div>
+
+<!-- PAGE TITLE -->
+<div class="wrap dash-top">
+  <div>
+    <h1>Real-time <em>Stats</em></h1>
+    <div class="sub">Equity curve · Drawdown · R-multiple — อัปเดตสดทุกวินาที (ข้อมูลจำลอง)</div>
+  </div>
+  <div class="when"><span class="d"></span><span id="clock">LIVE</span></div>
+</div>
+
+<!-- ════ KPI ════ -->
+<section class="wrap sec" style="padding-top:0">
+  <div class="kpis">
+    <div class="panel kpi"><div class="l">Equity (ทุนปัจจุบัน)</div><div class="v" id="kEquity">$0</div><div class="s" id="kEquitySub">—</div></div>
+    <div class="panel kpi"><div class="l">Floating P/L</div><div class="v" id="kFloat">$0</div><div class="s">ไม้ที่ถืออยู่</div></div>
+    <div class="panel kpi"><div class="l">Win rate</div><div class="v" id="kWin">0%</div><div class="s" id="kWinSub">0W / 0L</div></div>
+    <div class="panel kpi"><div class="l">Current streak</div><div class="v" id="kStreak">—</div><div class="s">ไม้ติดต่อกัน</div></div>
+  </div>
+</section>
+
+<!-- ════ 01 EQUITY ════ -->
+<section class="wrap sec">
+  <div class="sec-head">
+    <h2>Equity <em>Curve</em></h2>
+    <span class="sec-num">[ 01 — ทุนเดินสด ]</span>
+  </div>
+  <div class="eq-grid">
+    <div class="panel">
+      <div class="p-head"><span class="t">Equity · ตั้งแต่เปิดบัญชี</span><span class="a">เส้นประ = ทุนเริ่มต้น $10,000</span></div>
+      <div class="p-body" style="padding:14px 16px 6px"><svg id="eqSvg" class="line" viewBox="0 0 1240 280" preserveAspectRatio="none"></svg></div>
+      <div class="eq-foot">
+        <div class="c"><div class="l">Peak equity</div><div class="v" id="fPeak">$0</div></div>
+        <div class="c"><div class="l">กำไรสุทธิ</div><div class="v" id="fNet">$0</div></div>
+        <div class="c"><div class="l">จำนวนไม้ปิดแล้ว</div><div class="v" id="fTrades">0</div></div>
+        <div class="c"><div class="l">Return</div><div class="v" id="fRet">0%</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ 02 DRAWDOWN ════ -->
+  <div class="sec-head">
+    <h2><em>Drawdown</em></h2>
+    <span class="sec-num">[ 02 — ความเสี่ยงที่จมไป ]</span>
+  </div>
+  <div class="panel">
+    <div class="p-head"><span class="t">Drawdown จาก Peak (%)</span><span class="a" id="ddNow">ปัจจุบัน 0%</span></div>
+    <div class="p-body" style="padding:14px 16px 6px"><svg id="ddSvg" class="line" viewBox="0 0 1240 160" preserveAspectRatio="none"></svg></div>
+    <div class="eq-foot">
+      <div class="c"><div class="l">Drawdown ปัจจุบัน</div><div class="v" id="ddCur">0%</div></div>
+      <div class="c"><div class="l">Max Drawdown</div><div class="v down" id="ddMax">0%</div></div>
+      <div class="c"><div class="l">Max DD ($)</div><div class="v down" id="ddMaxUsd">$0</div></div>
+      <div class="c"><div class="l">ห่างจาก peak</div><div class="v" id="ddFromPeak">$0</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ════ 03 R-MULTIPLE ════ -->
+<section class="wrap sec">
+  <div class="sec-head">
+    <h2>R-<em>Multiple</em></h2>
+    <span class="sec-num">[ 03 — กำไร/ขาดทุน เป็นเท่าของความเสี่ยง ]</span>
+  </div>
+  <div class="r-grid">
+    <div class="panel">
+      <div class="p-head"><span class="t">การกระจายของ R ต่อไม้</span><span class="a">1R = ความเสี่ยงที่ตั้งไว้/ไม้</span></div>
+      <div class="p-body"><div class="rdist" id="rDist"></div></div>
+    </div>
+    <div class="rstat">
+      <div class="panel blk hi"><div class="l">Expectancy (avg R/ไม้)</div><div class="v" id="rExp">0.00R</div></div>
+      <div class="panel blk"><div class="l">Best trade</div><div class="v up" id="rBest">0.0R</div></div>
+      <div class="panel blk"><div class="l">Worst trade</div><div class="v down" id="rWorst">0.0R</div></div>
+      <div class="panel blk"><div class="l">Profit factor</div><div class="v" id="rPF">0.00</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ════ 04 LIVE FEED ════ -->
+<section class="wrap sec">
+  <div class="sec-head">
+    <h2>ไม้ที่ปิด<em> ล่าสุด</em></h2>
+    <span class="sec-num">[ 04 — Live feed ]</span>
+  </div>
+  <div class="panel">
+    <div class="p-head"><span class="t">Trade feed · เรียลไทม์</span><span class="a">ไม้ใหม่เด้งบนสุด</span></div>
+    <div class="feed" id="feed"></div>
+  </div>
+  <div class="feed-note th">
+    หน้านี้ใช้ <b>ข้อมูลจำลอง</b> เดินสดทุกวินาทีเพื่อสาธิตกลไก real-time — ของจริงจะดึงไม้จาก MT4/MT5
+    แล้วคำนวณ equity / drawdown / R-multiple จากออเดอร์ที่ปิดจริง
+  </div>
+</section>
+
+<script>
+// ════════════════ STATE ════════════════
+const START=10000;
+let equity=START, peak=START, floatPL=0;
+let closed=[];                 // {side,r,pl,t}
+let eqPts=[START], ddPts=[0];  // ประวัติ
+let maxDD=0, maxDDusd=0;
+let wins=0, losses=0, streak=0; // streak>0 = ชนะติด, <0 = แพ้ติด
+let gpos=0, gneg=0;            // gross profit / loss (สำหรับ profit factor)
+let price=2387.40, pPrice=price;
+
+// seed ประวัติย้อนหลังให้กราฟไม่ว่าง
+(function seed(){
+  let e=START, pk=START;
+  for(let i=0;i<48;i++){
+    const r=(Math.random()-0.42)*2.4;       // R จำลอง
+    const pl=r*55;
+    e+=pl; eqPts.push(e);
+    pk=Math.max(pk,e);
+    const dd=(e-pk)/pk*100;
+    ddPts.push(dd); maxDD=Math.min(maxDD,dd);
+    if(maxDD<0) maxDDusd=Math.max(maxDDusd, pk-e);
+    closed.push({side:Math.random()<0.5?'BUY':'SELL', r:+r.toFixed(2), pl:Math.round(pl), t:tstamp(-(48-i)*37)});
+    if(r>=0){wins++;gpos+=pl;}else{losses++;gneg+=-pl;}
+  }
+  equity=e; peak=pk;
+})();
+
+function tstamp(secAgo){
+  const d=new Date(Date.now()+secAgo*1000);
+  return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+':'+String(d.getSeconds()).padStart(2,'0');
+}
+function fmtUsd(n){return (n<0?'−$':'$')+Math.abs(Math.round(n)).toLocaleString();}
+function setNum(el,txt,dir){
+  el.textContent=txt;
+  if(dir){el.classList.remove('flash-up','flash-down');void el.offsetWidth;el.classList.add(dir>0?'flash-up':'flash-down');}
+}
+
+// ════════════════ DRAW: line chart ════════════════
+function drawLine(svg,data,{base,W,H,posCol,negCol,fillPos,fillNeg,dot=true,baseline=true}){
+  const PAD=8;
+  const max=Math.max(...data,base),min=Math.min(...data,base),rng=(max-min)||1;
+  const x=i=>PAD+i/(data.length-1)*(W-PAD*2);
+  const y=v=>PAD+(1-(v-min)/rng)*(H-PAD*2);
+  let d='';data.forEach((v,i)=>{d+=(i?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)+' ';});
+  const last=data[data.length-1];
+  const up=last>=base;
+  const col=up?posCol:negCol;
+  const area=d+`L${x(data.length-1).toFixed(1)} ${H-PAD} L${PAD} ${H-PAD} Z`;
+  svg.innerHTML=`
+    <path d="${area}" fill="${up?fillPos:fillNeg}"/>
+    ${baseline?`<line x1="${PAD}" y1="${y(base).toFixed(1)}" x2="${W-PAD}" y2="${y(base).toFixed(1)}" stroke="var(--line-soft)" stroke-width="1.5" stroke-dasharray="5 5"/>`:''}
+    <path d="${d}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round"/>
+    ${dot?`<circle cx="${x(data.length-1).toFixed(1)}" cy="${y(last).toFixed(1)}" r="5" fill="var(--lime)" stroke="var(--line)" stroke-width="2"/>`:''}`;
+}
+
+// ════════════════ RENDER: ทุกอย่าง ════════════════
+const RBUCKETS=[
+  {lo:-Infinity,hi:-2,lbl:'≤−2R'},{lo:-2,hi:-1,lbl:'−2..−1'},{lo:-1,hi:0,lbl:'−1..0'},
+  {lo:0,hi:1,lbl:'0..1'},{lo:1,hi:2,lbl:'1..2'},{lo:2,hi:3,lbl:'2..3'},{lo:3,hi:Infinity,lbl:'≥3R'}
+];
+const eqSvg=document.getElementById('eqSvg'),ddSvg=document.getElementById('ddSvg');
+
+function render(dir){
+  // equity + drawdown charts
+  drawLine(eqSvg,eqPts.slice(-90),{base:START,W:1240,H:280,
+    posCol:'var(--up)',negCol:'var(--down)',fillPos:'rgba(47,157,79,.10)',fillNeg:'rgba(216,72,63,.10)'});
+  drawLine(ddSvg,ddPts.slice(-90),{base:0,W:1240,H:160,
+    posCol:'var(--down)',negCol:'var(--down)',fillPos:'rgba(216,72,63,.12)',fillNeg:'rgba(216,72,63,.12)',baseline:true});
+
+  const net=equity-START, ret=net/START*100;
+  const curDD=(equity-peak)/peak*100;
+
+  // KPI
+  setNum(document.getElementById('kEquity'),fmtUsd(equity),dir);
+  document.getElementById('kEquity').style.color=net>=0?'var(--up)':'var(--down)';
+  document.getElementById('kEquitySub').textContent=(net>=0?'+':'−')+'$'+Math.abs(Math.round(net)).toLocaleString()+' จากเริ่มต้น';
+  const fEl=document.getElementById('kFloat');
+  fEl.textContent=fmtUsd(floatPL); fEl.style.color=floatPL>=0?'var(--up)':'var(--down)';
+  const tot=wins+losses, wr=tot?Math.round(wins/tot*100):0;
+  document.getElementById('kWin').textContent=wr+'%';
+  document.getElementById('kWinSub').textContent=wins+'W / '+losses+'L';
+  const sEl=document.getElementById('kStreak');
+  sEl.textContent=(streak>0?'🔥 +'+streak+' ชนะ':streak<0?'❄ '+streak+' แพ้':'—');
+  sEl.style.color=streak>0?'var(--up)':streak<0?'var(--down)':'var(--ink)';
+
+  // equity foot
+  document.getElementById('fPeak').textContent=fmtUsd(peak);
+  const fNet=document.getElementById('fNet'); fNet.textContent=(net>=0?'+':'−')+'$'+Math.abs(Math.round(net)).toLocaleString();
+  fNet.className='v '+(net>=0?'up':'down');
+  document.getElementById('fTrades').textContent=tot;
+  const fRet=document.getElementById('fRet'); fRet.textContent=(ret>=0?'+':'−')+Math.abs(ret).toFixed(1)+'%';
+  fRet.className='v '+(ret>=0?'up':'down');
+
+  // drawdown
+  document.getElementById('ddNow').textContent='ปัจจุบัน '+curDD.toFixed(1)+'%';
+  document.getElementById('ddCur').textContent=curDD.toFixed(1)+'%';
+  document.getElementById('ddCur').className='v '+(curDD<-0.05?'down':'');
+  document.getElementById('ddMax').textContent=maxDD.toFixed(1)+'%';
+  document.getElementById('ddMaxUsd').textContent='−$'+Math.round(maxDDusd).toLocaleString();
+  document.getElementById('ddFromPeak').textContent=fmtUsd(equity-peak);
+
+  // R-multiple distribution
+  const counts=RBUCKETS.map(b=>closed.filter(c=>c.r>b.lo&&c.r<=b.hi).length);
+  const maxC=Math.max(...counts,1);
+  document.getElementById('rDist').innerHTML=RBUCKETS.map((b,i)=>{
+    const pos=b.lo>=0;
+    return `<div class="bk"><span class="cn">${counts[i]}</span>
+      <div class="bar ${pos?'pos':'neg'}" style="height:${Math.max(counts[i]/maxC*100,3)}%"></div>
+      <span class="rl">${b.lbl}</span></div>`;
+  }).join('');
+  const rs=closed.map(c=>c.r);
+  const exp=rs.length?rs.reduce((a,b)=>a+b,0)/rs.length:0;
+  document.getElementById('rExp').textContent=(exp>=0?'+':'−')+Math.abs(exp).toFixed(2)+'R';
+  document.getElementById('rExp').style.color=exp>=0?'var(--up)':'var(--down)';
+  document.getElementById('rBest').textContent='+'+Math.max(...rs,0).toFixed(1)+'R';
+  document.getElementById('rWorst').textContent=Math.min(...rs,0).toFixed(1)+'R';
+  document.getElementById('rPF').textContent=(gneg>0?(gpos/gneg):gpos>0?99:0).toFixed(2);
+
+  // feed (ล่าสุด 8)
+  document.getElementById('feed').innerHTML=closed.slice(-8).reverse().map(c=>`
+    <div class="row">
+      <span class="tm">${c.t}</span>
+      <span><span class="sd ${c.side==='BUY'?'buy':'sell'}">${c.side}</span></span>
+      <span class="rr ${c.r>=0?'up':'down'}">${c.r>=0?'+':''}${c.r.toFixed(2)}R</span>
+      <span class="pl ${c.pl>=0?'up':'down'}">${c.pl>=0?'+':'−'}$${Math.abs(c.pl).toLocaleString()}</span>
+      <span class="pl" style="color:var(--muted)">${fmtUsd(START+cumTo(c))}</span>
+    </div>`).join('');
+}
+// equity ณ ไม้ที่ปิด (ประมาณจาก index)
+function cumTo(c){const i=closed.indexOf(c);return closed.slice(0,i+1).reduce((a,b)=>a+b.pl,0);}
+
+// ════════════════ TICK: เดินสดทุกวินาที ════════════════
+function tick(){
+  // ราคา XAU เดินเล่นๆ ใน header
+  price+=(Math.random()-0.5)*1.6;
+  const chgEl=document.getElementById('hchg');
+  const chg=(price-2387.40)/2387.40*100;
+  document.getElementById('hprice').childNodes[0].nodeValue=price.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+' ';
+  chgEl.textContent=(chg>=0?'▲':'▼')+Math.abs(chg).toFixed(2)+'%';
+  chgEl.className=chg>=0?'up':'down';
+
+  // floating วิ่ง
+  floatPL+=(Math.random()-0.48)*32;
+
+  let dir=0;
+  if(Math.random()<0.30){           // ปิดไม้
+    const r=+( (Math.random()<0.62? Math.random()*3 : -(0.4+Math.random()*1.1)) ).toFixed(2);
+    const pl=Math.round(r*55 + floatPL*0.15);
+    equity+=pl; dir=pl>=0?1:-1;
+    peak=Math.max(peak,equity);
+    eqPts.push(equity); if(eqPts.length>200)eqPts.shift();
+    const dd=(equity-peak)/peak*100;
+    ddPts.push(dd); if(ddPts.length>200)ddPts.shift();
+    if(dd<maxDD){maxDD=dd;}
+    maxDDusd=Math.max(maxDDusd, peak-equity);   // peak>=equity เสมอ → ค่าบวก
+    if(r>=0){wins++;gpos+=Math.max(pl,1);streak=streak>=0?streak+1:1;}
+    else{losses++;gneg+=Math.abs(Math.min(pl,-1));streak=streak<=0?streak-1:-1;}
+    closed.push({side:Math.random()<0.5?'BUY':'SELL',r,pl,t:tstamp(0)});
+    if(closed.length>120)closed.shift();
+    floatPL*=0.35;
+  }
+  document.getElementById('clock').textContent='LIVE · '+tstamp(0);
+  render(dir);
+}
+
+render(0);
+setInterval(tick,1000);
+
+// ════════════════ โหมดมืด / สว่าง ════════════════
+(() => {
+  const btn = document.getElementById('modeBtn');
+  const apply = dark => {
+    document.body.classList.toggle('dark', dark);
+    btn.textContent = dark ? '☀️' : '🌙';
+    try { localStorage.setItem('gj-theme', dark ? 'dark' : 'light'); } catch (e) {}
+  };
+  apply((() => { try { return localStorage.getItem('gj-theme') === 'dark'; } catch (e) { return false; } })());
+  btn.addEventListener('click', () => apply(!document.body.classList.contains('dark')));
+  const hdr = document.getElementById('hdr'), burger = document.getElementById('burger');
+  burger.addEventListener('click', () => hdr.classList.toggle('open'));
+  hdr.querySelectorAll('.h-nav a').forEach(a => a.addEventListener('click', () => hdr.classList.remove('open')));
+})();
+
+// ════════════════ ลูกเล่นเมาส์ (dot grid) ════════════════
+(() => {
+  const canvas = document.getElementById('dots');
+  const ctx = canvas.getContext('2d');
+  const GAP = 26, RADIUS = 150, PUSH = 16, CONNECT = 46;
+  let dots = [], w = 0, h = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const mouse = { x: -9999, y: -9999 };
+  function build() {
+    w = window.innerWidth; h = window.innerHeight;
+    canvas.width = w * dpr; canvas.height = h * dpr;
+    canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    dots = [];
+    for (let y = GAP / 2; y < h; y += GAP)
+      for (let x = GAP / 2; x < w; x += GAP) dots.push({ ox: x, oy: y, x, y });
+  }
+  window.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+  window.addEventListener('mouseleave', () => { mouse.x = mouse.y = -9999; });
+  window.addEventListener('resize', build);
+  function render() {
+    ctx.clearRect(0, 0, w, h);
+    const dark = document.body.classList.contains('dark');
+    const BASE = dark ? [242, 242, 238] : [13, 13, 11];
+    const NEAR = [194, 245, 66];
+    const lineRGB = dark ? '194,245,66' : '13,13,11';
+    const baseAlpha = dark ? 0.10 : 0.16;
+    const active = [];
+    for (const d of dots) {
+      const dx = d.ox - mouse.x, dy = d.oy - mouse.y;
+      const dist = Math.hypot(dx, dy);
+      let tx = d.ox, ty = d.oy, f = 0;
+      if (dist < RADIUS) {
+        f = 1 - dist / RADIUS;
+        const ang = Math.atan2(dy, dx);
+        tx = d.ox + Math.cos(ang) * f * PUSH;
+        ty = d.oy + Math.sin(ang) * f * PUSH;
+      }
+      d.x += (tx - d.x) * 0.15; d.y += (ty - d.y) * 0.15; d.f = f;
+      if (f > 0) active.push(d);
+    }
+    ctx.lineWidth = 1;
+    for (let i = 0; i < active.length; i++) {
+      const a = active[i];
+      for (let j = i + 1; j < active.length; j++) {
+        const b = active[j];
+        const len = Math.hypot(a.x - b.x, a.y - b.y);
+        if (len < CONNECT) {
+          const near = (a.f + b.f) / 2, fade = 1 - len / CONNECT;
+          ctx.strokeStyle = `rgba(${lineRGB},${near * fade * 0.5})`;
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        }
+      }
+    }
+    if (mouse.x > -9999) {
+      for (const d of active) {
+        ctx.strokeStyle = `rgba(120,160,20,${d.f * d.f * 0.5})`;
+        ctx.beginPath(); ctx.moveTo(mouse.x, mouse.y); ctx.lineTo(d.x, d.y); ctx.stroke();
+      }
+    }
+    for (const d of dots) {
+      const t = d.f, r = 1.1 + t * 2.4;
+      const alpha = baseAlpha + t * 0.7;
+      const cr = Math.round(BASE[0] + (NEAR[0] - BASE[0]) * t);
+      const cg = Math.round(BASE[1] + (NEAR[1] - BASE[1]) * t);
+      const cb = Math.round(BASE[2] + (NEAR[2] - BASE[2]) * t);
+      if (t > 0) { ctx.shadowBlur = t * 12; ctx.shadowColor = `rgba(194,245,66,${t})`; }
+      else { ctx.shadowBlur = 0; }
+      ctx.fillStyle = `rgba(${cr},${cg},${cb},${alpha})`;
+      ctx.beginPath(); ctx.arc(d.x, d.y, r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.shadowBlur = 0;
+    requestAnimationFrame(render);
+  }
+  build(); render();
+})();
+</script>
+</body>
+</html>

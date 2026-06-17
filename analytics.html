@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GOLDJRNL — Gold Analytics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+Thai:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4f3ec;
+  --panel:#ffffff;
+  --ink:#0d0d0b;
+  --muted:#6b6b63;
+  --lime:#c2f542;
+  --lime-active:#e3f5b6;
+  --lime-soft:#eef7d6;
+  --gold:#e8a13a;
+  --line:#0d0d0b;
+  --line-soft:rgba(13,13,11,.12);
+  --shadow:#0d0d0b;
+  --hover:#f0f0e6;
+  --up:#2f9d4f;
+  --down:#d8483f;
+  --bw:2.5px;
+  --sh:8px;
+  --mono:'JetBrains Mono',monospace;
+  --disp:'Space Grotesk',sans-serif;
+  --thai:'Noto Sans Thai',sans-serif;
+}
+body.dark{
+  --paper:#0c0c0a;
+  --panel:#16160f;
+  --ink:#f2f2ee;
+  --muted:#8a8a82;
+  --lime-active:#2b3a10;
+  --lime-soft:#1c2608;
+  --line:#f2f2ee;
+  --line-soft:rgba(242,242,238,.14);
+  --lime:#cdf25f;
+  --shadow:#cdf25f;
+  --hover:#1d1d14;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:var(--disp);font-size:16px;line-height:1.5;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden}
+#dots{position:fixed;inset:0;z-index:0;pointer-events:none;display:block}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1320px;margin:0 auto;padding:0 26px;position:relative;z-index:1}
+.th{font-family:var(--thai)}
+.mono{font-family:var(--mono);text-transform:uppercase;letter-spacing:.14em;font-size:11.5px;font-weight:500}
+
+/* ── HEADER (locked) ── */
+.topbar{position:sticky;top:0;z-index:100;padding:20px 0 16px;background:var(--paper)}
+header.hdr{display:flex;align-items:stretch;background:var(--panel);
+  border:var(--bw) solid var(--line);box-shadow:var(--sh) var(--sh) 0 var(--shadow)}
+.hdr > *{border-right:var(--bw) solid var(--line)}
+.hdr > *:last-child{border-right:none}
+.h-brand{display:flex;align-items:center;gap:12px;padding:0 24px;min-height:78px;font-weight:700;font-size:22px;letter-spacing:.02em;border-right:none}
+.goldcandle{position:relative;display:inline-block;width:34px;height:32px;border:2.5px solid var(--ink);border-radius:4px;flex-shrink:0;
+  background:linear-gradient(135deg,#ffe9a8,#f0b94e 55%,#d98f2c);box-shadow:2px 2px 0 var(--ink);overflow:hidden}
+.goldcandle i{position:absolute;bottom:6px;width:5px;background:#7a4a13;border-radius:1px}
+.goldcandle .c1{left:5px;height:9px}
+.goldcandle .c2{left:13px;height:17px}
+.goldcandle .c3{left:21px;height:12px}
+body.dark .goldcandle{border-color:#0d0d0b}
+.goldbar{position:relative;display:inline-block;width:34px;height:22px;border:2px solid var(--ink);border-radius:3px;
+  background:linear-gradient(135deg,#ffe9a8 0%,#f0b94e 45%,#d98f2c 70%,#c47e22 100%);box-shadow:1px 1px 0 var(--ink);flex-shrink:0}
+.goldbar::after{content:"";position:absolute;top:3px;left:4px;width:9px;height:3px;border-radius:2px;background:rgba(255,255,255,.7)}
+body.dark .goldbar{border-color:#0d0d0b}
+.h-price{display:flex;flex-direction:column;justify-content:center;padding:0 22px;min-width:200px;border-right:none}
+.h-price .tk{font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;color:var(--muted)}
+.h-price .pv{font-family:var(--mono);font-weight:700;font-size:23px;letter-spacing:.01em;color:var(--ink);display:flex;align-items:baseline;gap:8px}
+.h-price .up{font-size:12px;color:var(--up);font-weight:700}
+.h-spacer{flex:1;border-right:none}
+.h-nav{display:flex}
+.h-nav a{display:flex;align-items:center;justify-content:center;padding:0 17px;
+  font-family:var(--mono);text-transform:uppercase;letter-spacing:.12em;font-size:12px;font-weight:500;color:var(--ink);
+  border-left:var(--bw) solid var(--line);white-space:nowrap;transition:background .12s}
+.h-nav a:hover{background:var(--hover)}
+.h-nav a.active{background:var(--panel);font-weight:700}
+.h-nav a.thai{font-family:var(--thai);text-transform:none;letter-spacing:0;font-weight:500;font-size:14px}
+.h-toggle{width:58px;display:flex;align-items:center;justify-content:center;background:var(--panel);cursor:pointer;font-size:18px;transition:background .12s;filter:grayscale(1) contrast(1.1)}
+body.dark .h-toggle{filter:none}
+.h-toggle:hover{background:var(--hover)}
+.h-burger{display:none;width:60px;align-items:center;justify-content:center;background:var(--panel);cursor:pointer;flex-direction:column;gap:5px}
+.h-burger span{display:block;width:24px;height:2.5px;background:var(--ink);transition:transform .2s,opacity .2s}
+header.hdr.open .h-burger span:nth-child(1){transform:translateY(7.5px) rotate(45deg)}
+header.hdr.open .h-burger span:nth-child(2){opacity:0}
+header.hdr.open .h-burger span:nth-child(3){transform:translateY(-7.5px) rotate(-45deg)}
+
+/* ── PAGE TITLE ── */
+.dash-top{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:14px;padding:30px 0 22px}
+.dash-top h1{font-size:clamp(30px,4vw,46px);font-weight:700;letter-spacing:-.02em}
+.dash-top h1 em{font-style:normal;color:var(--gold)}
+.dash-top .sub{font-family:var(--thai);font-size:14px;color:var(--muted);margin-top:4px}
+.dash-top .when{font-family:var(--mono);text-transform:uppercase;letter-spacing:.14em;font-size:11px;color:var(--muted)}
+
+/* ── SECTION ── */
+.sec{padding:8px 0 30px}
+.sec-head{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+.sec-head h2{font-size:clamp(22px,3vw,30px);font-weight:700;letter-spacing:-.01em}
+.sec-head h2 em{font-style:normal;color:var(--gold)}
+.sec-num{font-family:var(--mono);text-transform:uppercase;letter-spacing:.16em;font-size:11px;color:var(--muted)}
+
+/* ── PANEL ── */
+.panel{background:var(--panel);border:var(--bw) solid var(--line);box-shadow:var(--sh) var(--sh) 0 var(--shadow);
+  display:flex;flex-direction:column}
+.p-head{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:var(--bw) solid var(--line)}
+.p-head .t{font-family:var(--mono);text-transform:uppercase;letter-spacing:.13em;font-size:11px;font-weight:700}
+.p-head .a{font-family:var(--mono);font-size:10px;color:var(--muted)}
+.p-body{padding:18px;flex:1}
+.up{color:var(--up)}.down{color:var(--down)}
+
+/* ── SESSIONS ── */
+.sess-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.sess{padding:20px 20px 22px;position:relative}
+.sess.best{background:var(--lime-soft)}
+.sess .crown{position:absolute;top:-13px;right:16px;font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.08em;
+  background:var(--gold);color:#0d0d0b;border:2.5px solid var(--line);padding:4px 9px}
+.sess .nm{font-size:21px;font-weight:700}
+.sess .rg{font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.05em;margin-top:2px}
+.sess .pl{font-family:var(--mono);font-weight:700;font-size:30px;line-height:1;margin:16px 0 4px;letter-spacing:-.02em}
+.sess .met{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin-top:14px;border-top:var(--bw) solid var(--line);padding-top:14px}
+.sess .met div{display:flex;flex-direction:column;gap:2px}
+.sess .met .ml{font-family:var(--thai);font-size:11px;color:var(--muted)}
+.sess .met .mv{font-family:var(--mono);font-weight:700;font-size:15px}
+/* mini session activity bar */
+.sess .actbar{display:flex;gap:3px;height:30px;align-items:flex-end;margin-top:14px}
+.sess .actbar span{flex:1;background:var(--lime);border:1.5px solid var(--line);min-height:3px}
+.sess.best .actbar span{background:var(--gold)}
+
+/* ── HEATMAP ── */
+.heat-wrap{display:grid;grid-template-columns:3fr 1fr;gap:22px;align-items:start}
+.heat{overflow-x:auto}
+.heat table{border-collapse:collapse;width:100%;min-width:560px}
+.heat th{font-family:var(--mono);font-size:9px;color:var(--muted);font-weight:500;padding:0 0 6px;text-align:center}
+.heat td.dl{font-family:var(--mono);font-size:11px;font-weight:700;color:var(--muted);padding-right:8px;text-align:right;width:24px}
+.heat td.cell{padding:0}
+.heat .box{height:24px;border:1px solid var(--line-soft);position:relative;cursor:default}
+.heat .box.on{border:1px solid var(--line)}
+.heat .box:hover{outline:2.5px solid var(--ink);outline-offset:-2.5px;z-index:2}
+.heat-legend{display:flex;align-items:center;gap:8px;margin-top:14px;font-family:var(--mono);font-size:10px;color:var(--muted);flex-wrap:wrap}
+.heat-legend .sc{display:flex;height:12px;border:2px solid var(--line)}
+.heat-legend .sc i{width:20px;display:block}
+/* heat side panel */
+.hsum{display:flex;flex-direction:column;gap:12px}
+.hsum .blk{border:var(--bw) solid var(--line);padding:14px}
+.hsum .blk.gold-hr{background:var(--lime-soft)}
+.hsum .blk .lab{font-family:var(--thai);font-size:12px;color:var(--muted);display:flex;align-items:center;gap:7px}
+.hsum .blk .lab b{width:9px;height:9px;border:2px solid var(--line);display:inline-block}
+.hsum .blk .hr{font-family:var(--mono);font-weight:700;font-size:24px;margin-top:6px;letter-spacing:-.01em}
+.hsum .blk .ds{font-family:var(--thai);font-size:12px;color:var(--muted);margin-top:4px}
+
+/* ── DAY BARS ── */
+.bars{display:flex;align-items:flex-end;gap:14px;height:170px;padding-top:10px}
+.bars .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:8px}
+.bars .col .b{width:100%;border:2.5px solid var(--line);min-height:3px;box-shadow:3px 3px 0 var(--shadow)}
+.bars .col .b.pos{background:var(--lime)}
+.bars .col .b.neg{background:var(--down)}
+.bars .col .v{font-family:var(--mono);font-size:11px;font-weight:700}
+.bars .col .d{font-family:var(--thai);font-size:12px;color:var(--muted)}
+
+/* ── NEWS TABLE ── */
+.tbl{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:12.5px}
+.tbl th{text-align:left;font-size:10px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;
+  padding:0 18px 12px;border-bottom:var(--bw) solid var(--line)}
+.tbl td{padding:13px 18px;border-bottom:1px solid var(--line-soft)}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .nmcol{font-family:var(--thai);font-weight:500}
+.imp{display:inline-block;font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.05em;padding:3px 7px;border:2px solid var(--line)}
+.imp.high{background:var(--gold)}
+.imp.mid{background:var(--lime)}
+.bar-inline{display:inline-block;height:9px;border:1.5px solid var(--line);background:var(--lime);vertical-align:middle;margin-right:8px}
+.news-kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:22px}
+.news-kpi .k{padding:18px}
+.news-kpi .k .kl{font-family:var(--thai);font-size:12px;color:var(--muted)}
+.news-kpi .k .kv{font-family:var(--mono);font-weight:700;font-size:28px;line-height:1.1;margin-top:8px;letter-spacing:-.02em}
+.news-note{font-family:var(--thai);font-size:13px;color:var(--muted);margin-top:14px;line-height:1.7;
+  border-left:var(--bw) solid var(--gold);padding-left:14px}
+
+@media(max-width:1080px){
+  .h-spacer{display:none}
+  .h-price{min-width:0;flex:1}
+  .h-burger{display:flex}
+  .h-nav{position:absolute;top:100%;left:-2.5px;right:-2.5px;flex-direction:column;background:var(--panel);
+    border:var(--bw) solid var(--line);box-shadow:var(--sh) var(--sh) 0 var(--shadow);display:none;z-index:90}
+  header.hdr.open .h-nav{display:flex}
+  .h-nav a{border-left:none;border-bottom:var(--bw) solid var(--line);justify-content:flex-start;padding:16px 22px;min-height:54px}
+  .h-nav a:last-child{border-bottom:none}
+  .sess-grid{grid-template-columns:1fr}
+  .heat-wrap{grid-template-columns:1fr}
+  .news-kpi{grid-template-columns:1fr}
+}
+@media(max-width:560px){
+  .h-brand{font-size:18px;padding:0 16px}
+  .h-price .pv{font-size:18px}
+}
+</style>
+</head>
+<body>
+<canvas id="dots"></canvas>
+
+<!-- HEADER -->
+<div class="wrap topbar">
+  <header class="hdr" id="hdr">
+    <div class="h-brand"><span class="goldcandle"><i class="c1"></i><i class="c2"></i><i class="c3"></i></span><a href="index.html" style="color:inherit">GOLDJRNL</a></div>
+    <div class="h-price">
+      <span class="tk">XAU/USD</span>
+      <span class="pv">2,387.40 <span class="up">▲0.62%</span></span>
+    </div>
+    <div class="h-spacer"></div>
+    <nav class="h-nav">
+      <a href="dashboard.html">Dashboard</a>
+      <a class="active">Analytics</a>
+      <a href="stats.html">Stats</a>
+      <a class="thai" href="news.html">ปฏิทินข่าว</a>
+      <a class="thai" href="coach.html">โค้ช AI</a>
+      <a class="home" href="index.html" title="หน้าหลัก" aria-label="หน้าหลัก"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 11 L12 4 L21 11"/><path d="M5 9.5 V20 H19 V9.5"/><path d="M10 20 V14 H14 V20"/></svg></a>
+    </nav>
+    <div class="h-toggle" id="modeBtn" title="สลับโหมดมืด/สว่าง">🌙</div>
+    <div class="h-burger" id="burger"><span></span><span></span><span></span></div>
+  </header>
+</div>
+
+<!-- PAGE TITLE -->
+<div class="wrap dash-top">
+  <div>
+    <h1>Gold <em>Analytics</em></h1>
+    <div class="sub">วิเคราะห์เฉพาะทอง XAU/USD — เซสชัน · ช่วงเวลาทำกำไร · ผลของข่าว · เวลา GMT+7</div>
+  </div>
+  <div class="when">⦿ 1,240 ไม้ · 90 วันล่าสุด</div>
+</div>
+
+<!-- ════ 01 SESSIONS ════ -->
+<section class="wrap sec">
+  <div class="sec-head">
+    <h2>ทองวิ่งคนละแบบ<em> ในแต่ละเซสชัน</em></h2>
+    <span class="sec-num">[ 01 — เซสชัน ]</span>
+  </div>
+  <div class="sess-grid" id="sessGrid"><!-- JS render --></div>
+</section>
+
+<!-- ════ 02 BEST TIME ════ -->
+<section class="wrap sec">
+  <div class="sec-head">
+    <h2>ช่วงเวลา<em> ที่ทำกำไรดีที่สุด</em></h2>
+    <span class="sec-num">[ 02 — ชั่วโมงทอง ]</span>
+  </div>
+
+  <div class="panel" style="margin-bottom:22px">
+    <div class="p-head"><span class="t">Heatmap · P/L ตามวัน × ชั่วโมง</span><span class="a">เขียว = กำไร · แดง = ขาดทุน</span></div>
+    <div class="p-body">
+      <div class="heat-wrap">
+        <div>
+          <div class="heat" id="heat"><!-- JS render --></div>
+          <div class="heat-legend">
+            <span>ขาดทุน</span>
+            <span class="sc" id="legendScale"></span>
+            <span>กำไร</span>
+            <span style="margin-left:14px">เสาร์–อาทิตย์ = ตลาดปิด</span>
+          </div>
+        </div>
+        <div class="hsum" id="heatSum"><!-- JS render --></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="p-head"><span class="t">P/L รวมตามวันในสัปดาห์</span><span class="a">บาท/ดอลลาร์ × $</span></div>
+    <div class="p-body">
+      <div class="bars" id="dayBars"><!-- JS render --></div>
+    </div>
+  </div>
+</section>
+
+<!-- ════ 03 NEWS ════ -->
+<section class="wrap sec">
+  <div class="sec-head">
+    <h2>ข่าว<em> กระทบทองแค่ไหน</em></h2>
+    <span class="sec-num">[ 03 — ผลของข่าว ]</span>
+  </div>
+
+  <div class="news-kpi">
+    <div class="panel k"><span class="kl">ไม้ที่เทรดใกล้ข่าว HIGH (±30 นาที)</span><span class="kv">182</span></div>
+    <div class="panel k"><span class="kl">Win rate ช่วงใกล้ข่าว</span><span class="kv down">41%</span></div>
+    <div class="panel k"><span class="kl">Win rate ช่วงปกติ</span><span class="kv up">71%</span></div>
+  </div>
+
+  <div class="panel">
+    <div class="p-head"><span class="t">ผลตามประเภทข่าว</span><span class="a">เทียบ win rate</span></div>
+    <div class="p-body" style="padding:18px 0 6px">
+      <table class="tbl">
+        <thead><tr><th>ข่าว</th><th>ระดับ</th><th>จำนวนไม้</th><th>Win rate</th><th>P/L สุทธิ</th></tr></thead>
+        <tbody id="newsBody"><!-- JS render --></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="news-note th">
+    สรุป: ทองวิ่งแรงรอบข่าว HIGH (CPI / NFP / Fed) แต่ <b>win rate ตกลงเหลือ 41%</b> เทียบกับ 71% ช่วงปกติ —
+    ผลขาดทุนหลักมาจากการเข้าก่อนข่าวออก แนะนำรอ 15–30 นาทีให้ราคานิ่งก่อนเข้าไม้
+  </div>
+</section>
+
+<script>
+// ════════ MOCK DATA — สร้างจากชุดเดียวเพื่อให้ตัวเลขสอดคล้องกัน ════════
+// matrix[day][hour] = P/L ($) ; day 0=จ .. 6=อา ; hour 0..23 (GMT+7)
+const DAYS = ['จ','อ','พ','พฤ','ศ','ส','อา'];
+const DAYS_FULL = ['จันทร์','อังคาร','พุธ','พฤหัส','ศุกร์','เสาร์','อาทิตย์'];
+
+// LCG เพื่อให้สุ่มแบบเดิมทุกครั้ง (deterministic)
+function makeRnd(seed){ let s=seed%2147483647; if(s<=0)s+=2147483646; return ()=> (s=s*16807%2147483647)/2147483647; }
+const rnd = makeRnd(73);
+
+// โปรไฟล์ความน่าจะทำกำไรตามชั่วโมง (GMT+7): ดึก/เช้า liquidity บาง, London 15-18 ดี, NY+overlap 19-22 ดีสุด
+const hourBias = h => {
+  if (h>=0 && h<=5)  return -0.4;          // ดึก เงียบ สเปรดกว้าง
+  if (h>=6 && h<=10) return 0.15;          // เอเชียเช้า
+  if (h>=11 && h<=14)return 0.05;          // เอเชียบ่าย เงียบ
+  if (h>=15 && h<=18)return 0.7;           // London เปิด
+  if (h>=19 && h<=22)return 1.0;           // NY + overlap (ดีสุด)
+  return 0.2;                              // 23
+};
+const dayBias = [1.0, 0.9, 1.1, 0.8, 0.6, 0, 0]; // ศุกร์อ่อน, เสาร์-อาทิตย์ปิด
+
+const matrix = [];
+for (let d=0; d<7; d++){
+  const row=[];
+  for (let h=0; h<24; h++){
+    if (d>=5){ row.push(null); continue; }          // ตลาดปิดสุดสัปดาห์
+    const base = hourBias(h)*dayBias[d];
+    const noise = (rnd()-0.45);
+    const val = Math.round((base*220 + noise*180));
+    row.push(val);
+  }
+  matrix.push(row);
+}
+
+// ── คำนวณ aggregate ──
+const sum = a => a.reduce((x,y)=>x+(y||0),0);
+const flat = matrix.flat().filter(v=>v!==null);
+const maxAbs = Math.max(...flat.map(Math.abs));
+
+// P/L รวมตามชั่วโมง (ทุกวัน)
+const hourTotals = Array.from({length:24}, (_,h)=> sum(matrix.map(r=>r[h])));
+// P/L รวมตามวัน
+const dayTotals = matrix.map(sum);
+
+// ════════ สี heatmap ════════
+function heatColor(v){
+  if (v===null) return 'transparent';
+  const t = Math.min(Math.abs(v)/maxAbs, 1);
+  if (v>=0) return `rgba(140,200,40,${0.12 + t*0.85})`;   // lime
+  return `rgba(216,72,63,${0.12 + t*0.85})`;              // red
+}
+
+// ════════ 01 — SESSIONS ════════
+const SESSIONS = [
+  { nm:'Asian',    rg:'07:00–15:00', hrs:[7,8,9,10,11,12,13,14] },
+  { nm:'London',   rg:'15:00–23:00', hrs:[15,16,17,18,19,20,21,22] },
+  { nm:'New York', rg:'19:30–04:30', hrs:[20,21,22,23,0,1,2,3,4] },
+];
+const wd = [0,1,2,3,4]; // วันทำการ
+SESSIONS.forEach(s=>{
+  let pl=0, n=0, wins=0;
+  s.hrs.forEach(h=> wd.forEach(d=>{
+    const v=matrix[d][h]; if(v===null) return;
+    pl+=v; n++; if(v>0) wins++;
+  }));
+  s.pl=pl; s.n=n; s.win=Math.round(wins/n*100);
+  s.avgR=(pl/n/100).toFixed(1);
+  s.act=s.hrs.map(h=> Math.max(hourTotals[h],0));
+});
+const bestSess = SESSIONS.reduce((a,b)=> b.pl>a.pl?b:a);
+
+document.getElementById('sessGrid').innerHTML = SESSIONS.map(s=>{
+  const best = s===bestSess;
+  const maxAct = Math.max(...s.act,1);
+  const bars = s.act.map(a=>`<span style="height:${Math.max(a/maxAct*100,6)}%"></span>`).join('');
+  const sign = s.pl>=0?'+':'−';
+  return `<div class="panel sess${best?' best':''}">
+    ${best?'<span class="crown">★ ดีที่สุด</span>':''}
+    <div class="nm">${s.nm}</div>
+    <div class="rg">${s.rg}</div>
+    <div class="pl ${s.pl>=0?'up':'down'}">${sign}$${Math.abs(s.pl).toLocaleString()}</div>
+    <div class="actbar">${bars}</div>
+    <div class="met">
+      <div><span class="ml">Win rate</span><span class="mv">${s.win}%</span></div>
+      <div><span class="ml">จำนวนไม้</span><span class="mv">${s.n}</span></div>
+      <div><span class="ml">avg R / ไม้</span><span class="mv">${s.avgR}R</span></div>
+      <div><span class="ml">P/L / ไม้</span><span class="mv ${s.pl>=0?'up':'down'}">${sign}$${Math.abs(Math.round(s.pl/s.n))}</span></div>
+    </div>
+  </div>`;
+}).join('');
+
+// ════════ 02 — HEATMAP ════════
+let head = '<tr><th></th>';
+for (let h=0; h<24; h++) head += `<th>${String(h).padStart(2,'0')}</th>`;
+head += '</tr>';
+let body = '';
+for (let d=0; d<7; d++){
+  body += `<tr><td class="dl">${DAYS[d]}</td>`;
+  for (let h=0; h<24; h++){
+    const v = matrix[d][h];
+    const on = v!==null ? ' on' : '';
+    const tip = v!==null ? `${DAYS_FULL[d]} ${String(h).padStart(2,'0')}:00 — ${v>=0?'+':'−'}$${Math.abs(v)}` : 'ตลาดปิด';
+    body += `<td class="cell"><div class="box${on}" style="background:${heatColor(v)}" title="${tip}"></div></td>`;
+  }
+  body += '</tr>';
+}
+document.getElementById('heat').innerHTML = `<table>${head}${body}</table>`;
+
+// legend scale
+document.getElementById('legendScale').innerHTML =
+  [-1,-0.6,-0.25,0.25,0.6,1].map(t=>`<i style="background:${heatColor(t*maxAbs)}"></i>`).join('');
+
+// heat summary — best & worst hour band (3-hour rolling)
+function bestBand(arr, want){
+  let bi=0, bv = want? -Infinity : Infinity;
+  for (let h=0; h<=21; h++){
+    const w = arr[h]+arr[h+1]+arr[h+2];
+    if (want ? w>bv : w<bv){ bv=w; bi=h; }
+  }
+  return { from:bi, to:bi+3, val:bv };
+}
+const gold = bestBand(hourTotals,true), avoid = bestBand(hourTotals,false);
+const fmt = h => String(h%24).padStart(2,'0')+':00';
+document.getElementById('heatSum').innerHTML = `
+  <div class="blk gold-hr">
+    <div class="lab"><b style="background:var(--lime)"></b>ชั่วโมงทอง</div>
+    <div class="hr">${fmt(gold.from)}–${fmt(gold.to)}</div>
+    <div class="ds">ทำกำไรรวม +$${gold.val.toLocaleString()} ในช่วง 90 วัน · ตรงกับ NY/overlap</div>
+  </div>
+  <div class="blk">
+    <div class="lab"><b style="background:var(--down)"></b>ชั่วโมงควรเลี่ยง</div>
+    <div class="hr">${fmt(avoid.from)}–${fmt(avoid.to)}</div>
+    <div class="ds">ขาดทุนรวม −$${Math.abs(avoid.val).toLocaleString()} · liquidity บาง สเปรดกว้าง</div>
+  </div>`;
+
+// ════════ 02b — DAY BARS ════════
+const maxDay = Math.max(...dayTotals.map(Math.abs),1);
+document.getElementById('dayBars').innerHTML = dayTotals.map((v,d)=>{
+  const closed = d>=5;
+  const h = closed ? 0 : Math.max(Math.abs(v)/maxDay*100, 4);
+  const cls = v>=0?'pos':'neg';
+  const lbl = closed ? '<span class="v" style="color:var(--muted)">ปิด</span>'
+                     : `<span class="v ${v>=0?'up':'down'}">${v>=0?'+':'−'}$${Math.abs(v).toLocaleString()}</span>`;
+  return `<div class="col">
+    ${lbl}
+    <div class="b ${cls}" style="height:${h}%;${closed?'opacity:.15':''}"></div>
+    <div class="d">${DAYS_FULL[d]}</div>
+  </div>`;
+}).join('');
+
+// ════════ 03 — NEWS ════════
+const NEWS = [
+  { nm:'US Core CPI',        imp:'high', n:38, win:36, pl:-1820 },
+  { nm:'Non-Farm Payrolls',  imp:'high', n:31, win:39, pl:-1240 },
+  { nm:'Fed Rate / FOMC',    imp:'high', n:22, win:45, pl:-680  },
+  { nm:'Fed Speech',         imp:'mid',  n:41, win:54, pl:620   },
+  { nm:'DXY / US10Y move',   imp:'mid',  n:50, win:62, pl:1480  },
+];
+document.getElementById('newsBody').innerHTML = NEWS.map(x=>{
+  const sign = x.pl>=0?'+':'−';
+  return `<tr>
+    <td class="nmcol">${x.nm}</td>
+    <td><span class="imp ${x.imp}">${x.imp.toUpperCase()}</span></td>
+    <td>${x.n}</td>
+    <td><span class="bar-inline" style="width:${x.win}px;background:${x.win>=50?'var(--lime)':'var(--down)'}"></span>${x.win}%</td>
+    <td class="${x.pl>=0?'up':'down'}">${sign}$${Math.abs(x.pl).toLocaleString()}</td>
+  </tr>`;
+}).join('');
+
+// ════════ โหมดมืด / สว่าง ════════
+(() => {
+  const btn = document.getElementById('modeBtn');
+  const apply = dark => {
+    document.body.classList.toggle('dark', dark);
+    btn.textContent = dark ? '☀️' : '🌙';
+    try { localStorage.setItem('gj-theme', dark ? 'dark' : 'light'); } catch (e) {}
+  };
+  apply((() => { try { return localStorage.getItem('gj-theme') === 'dark'; } catch (e) { return false; } })());
+  btn.addEventListener('click', () => apply(!document.body.classList.contains('dark')));
+
+  const hdr = document.getElementById('hdr'), burger = document.getElementById('burger');
+  burger.addEventListener('click', () => hdr.classList.toggle('open'));
+  hdr.querySelectorAll('.h-nav a').forEach(a => a.addEventListener('click', () => hdr.classList.remove('open')));
+})();
+
+// ════════ ลูกเล่นเมาส์ (dot grid) ════════
+(() => {
+  const canvas = document.getElementById('dots');
+  const ctx = canvas.getContext('2d');
+  const GAP = 26, RADIUS = 150, PUSH = 16, CONNECT = 46;
+  let dots = [], w = 0, h = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const mouse = { x: -9999, y: -9999 };
+  function build() {
+    w = window.innerWidth; h = window.innerHeight;
+    canvas.width = w * dpr; canvas.height = h * dpr;
+    canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    dots = [];
+    for (let y = GAP / 2; y < h; y += GAP)
+      for (let x = GAP / 2; x < w; x += GAP)
+        dots.push({ ox: x, oy: y, x, y });
+  }
+  window.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+  window.addEventListener('mouseleave', () => { mouse.x = mouse.y = -9999; });
+  window.addEventListener('resize', build);
+  function render() {
+    ctx.clearRect(0, 0, w, h);
+    const dark = document.body.classList.contains('dark');
+    const BASE = dark ? [242, 242, 238] : [13, 13, 11];
+    const NEAR = [194, 245, 66];
+    const lineRGB = dark ? '194,245,66' : '13,13,11';
+    const baseAlpha = dark ? 0.10 : 0.16;
+    const active = [];
+    for (const d of dots) {
+      const dx = d.ox - mouse.x, dy = d.oy - mouse.y;
+      const dist = Math.hypot(dx, dy);
+      let tx = d.ox, ty = d.oy, f = 0;
+      if (dist < RADIUS) {
+        f = 1 - dist / RADIUS;
+        const ang = Math.atan2(dy, dx);
+        tx = d.ox + Math.cos(ang) * f * PUSH;
+        ty = d.oy + Math.sin(ang) * f * PUSH;
+      }
+      d.x += (tx - d.x) * 0.15;
+      d.y += (ty - d.y) * 0.15;
+      d.f = f;
+      if (f > 0) active.push(d);
+    }
+    ctx.lineWidth = 1;
+    for (let i = 0; i < active.length; i++) {
+      const a = active[i];
+      for (let j = i + 1; j < active.length; j++) {
+        const b = active[j];
+        const len = Math.hypot(a.x - b.x, a.y - b.y);
+        if (len < CONNECT) {
+          const near = (a.f + b.f) / 2, fade = 1 - len / CONNECT;
+          ctx.strokeStyle = `rgba(${lineRGB},${near * fade * 0.5})`;
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        }
+      }
+    }
+    if (mouse.x > -9999) {
+      for (const d of active) {
+        ctx.strokeStyle = `rgba(120,160,20,${d.f * d.f * 0.5})`;
+        ctx.beginPath(); ctx.moveTo(mouse.x, mouse.y); ctx.lineTo(d.x, d.y); ctx.stroke();
+      }
+    }
+    for (const d of dots) {
+      const t = d.f, r = 1.1 + t * 2.4;
+      const alpha = baseAlpha + t * 0.7;
+      const cr = Math.round(BASE[0] + (NEAR[0] - BASE[0]) * t);
+      const cg = Math.round(BASE[1] + (NEAR[1] - BASE[1]) * t);
+      const cb = Math.round(BASE[2] + (NEAR[2] - BASE[2]) * t);
+      if (t > 0) { ctx.shadowBlur = t * 12; ctx.shadowColor = `rgba(194,245,66,${t})`; }
+      else { ctx.shadowBlur = 0; }
+      ctx.fillStyle = `rgba(${cr},${cg},${cb},${alpha})`;
+      ctx.beginPath(); ctx.arc(d.x, d.y, r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.shadowBlur = 0;
+    requestAnimationFrame(render);
+  }
+  build(); render();
+})();
+</script>
+</body>
+</html>

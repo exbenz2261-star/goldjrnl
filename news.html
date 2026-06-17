@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GOLDJRNL — ปฏิทินข่าว · เตือนก่อนเข้าไม้</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+Thai:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4f3ec;
+  --panel:#ffffff;
+  --ink:#0d0d0b;
+  --muted:#6b6b63;
+  --lime:#c2f542;
+  --lime-active:#e3f5b6;
+  --lime-soft:#eef7d6;
+  --gold:#e8a13a;
+  --line:#0d0d0b;
+  --line-soft:rgba(13,13,11,.12);
+  --shadow:#0d0d0b;
+  --hover:#f0f0e6;
+  --up:#2f9d4f;
+  --down:#d8483f;
+  --danger:#d8483f;
+  --danger-soft:#f7dedb;
+  --warn-soft:#fbeccb;
+  --bw:2.5px;
+  --sh:8px;
+  --mono:'JetBrains Mono',monospace;
+  --disp:'Space Grotesk',sans-serif;
+  --thai:'Noto Sans Thai',sans-serif;
+}
+body.dark{
+  --paper:#0c0c0a;
+  --panel:#16160f;
+  --ink:#f2f2ee;
+  --muted:#8a8a82;
+  --lime-active:#2b3a10;
+  --lime-soft:#1c2608;
+  --danger-soft:#2c1411;
+  --warn-soft:#2a2008;
+  --line:#f2f2ee;
+  --line-soft:rgba(242,242,238,.14);
+  --lime:#cdf25f;
+  --shadow:#cdf25f;
+  --hover:#1d1d14;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:var(--disp);font-size:16px;line-height:1.5;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden}
+#dots{position:fixed;inset:0;z-index:0;pointer-events:none;display:block}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1320px;margin:0 auto;padding:0 26px;position:relative;z-index:1}
+.th{font-family:var(--thai)}
+.mono{font-family:var(--mono);text-transform:uppercase;letter-spacing:.14em;font-size:11.5px;font-weight:500}
+
+/* ── HEADER (locked) ── */
+.topbar{position:sticky;top:0;z-index:100;padding:20px 0 16px;background:var(--paper)}
+header.hdr{display:flex;align-items:stretch;background:var(--panel);
+  border:var(--bw) solid var(--line);box-shadow:var(--sh) var(--sh) 0 var(--shadow)}
+.hdr > *{border-right:var(--bw) solid var(--line)}
+.hdr > *:last-child{border-right:none}
+.h-brand{display:flex;align-items:center;gap:12px;padding:0 24px;min-height:78px;font-weight:700;font-size:22px;letter-spacing:.02em;border-right:none}
+.goldcandle{position:relative;display:inline-block;width:34px;height:32px;border:2.5px solid var(--ink);border-radius:4px;flex-shrink:0;
+  background:linear-gradient(135deg,#ffe9a8,#f0b94e 55%,#d98f2c);box-shadow:2px 2px 0 var(--ink);overflow:hidden}
+.goldcandle i{position:absolute;bottom:6px;width:5px;background:#7a4a13;border-radius:1px}
+.goldcandle .c1{left:5px;height:9px}
+.goldcandle .c2{left:13px;height:17px}
+.goldcandle .c3{left:21px;height:12px}
+body.dark .goldcandle{border-color:#0d0d0b}
+.h-price{display:flex;flex-direction:column;justify-content:center;padding:0 22px;min-width:200px;border-right:none}
+.h-price .tk{font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;color:var(--muted)}
+.h-price .pv{font-family:var(--mono);font-weight:700;font-size:23px;letter-spacing:.01em;color:var(--ink);display:flex;align-items:baseline;gap:8px}
+.h-price .up{font-size:12px;color:var(--up);font-weight:700}
+.h-spacer{flex:1;border-right:none}
+.h-nav{display:flex}
+.h-nav a{display:flex;align-items:center;justify-content:center;padding:0 17px;
+  font-family:var(--mono);text-transform:uppercase;letter-spacing:.12em;font-size:12px;font-weight:500;color:var(--ink);
+  border-left:var(--bw) solid var(--line);white-space:nowrap;transition:background .12s}
+.h-nav a:hover{background:var(--hover)}
+.h-nav a.active{background:var(--panel);font-weight:700}
+.h-nav a.thai{font-family:var(--thai);text-transform:none;letter-spacing:0;font-weight:500;font-size:14px}
+.h-nav a.thai.active{font-weight:700}
+.h-toggle{width:58px;display:flex;align-items:center;justify-content:center;background:var(--panel);cursor:pointer;font-size:18px;transition:background .12s;filter:grayscale(1) contrast(1.1)}
+body.dark .h-toggle{filter:none}
+.h-toggle:hover{background:var(--hover)}
+.h-burger{display:none;width:60px;align-items:center;justify-content:center;background:var(--panel);cursor:pointer;flex-direction:column;gap:5px}
+.h-burger span{display:block;width:24px;height:2.5px;background:var(--ink);transition:transform .2s,opacity .2s}
+header.hdr.open .h-burger span:nth-child(1){transform:translateY(7.5px) rotate(45deg)}
+header.hdr.open .h-burger span:nth-child(2){opacity:0}
+header.hdr.open .h-burger span:nth-child(3){transform:translateY(-7.5px) rotate(-45deg)}
+
+/* ── PAGE TITLE ── */
+.dash-top{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:14px;padding:30px 0 22px}
+.dash-top h1{font-size:clamp(30px,4vw,46px);font-weight:700;letter-spacing:-.02em}
+.dash-top h1 em{font-style:normal;color:var(--gold)}
+.dash-top .sub{font-family:var(--thai);font-size:14px;color:var(--muted);margin-top:4px}
+.dash-top .when{font-family:var(--mono);text-transform:uppercase;letter-spacing:.14em;font-size:11px;color:var(--muted)}
+
+/* ── SECTION ── */
+.sec{padding:8px 0 30px}
+.sec-head{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+.sec-head h2{font-size:clamp(22px,3vw,30px);font-weight:700;letter-spacing:-.01em}
+.sec-head h2 em{font-style:normal;color:var(--gold)}
+.sec-num{font-family:var(--mono);text-transform:uppercase;letter-spacing:.16em;font-size:11px;color:var(--muted)}
+
+/* ── PANEL ── */
+.panel{background:var(--panel);border:var(--bw) solid var(--line);box-shadow:var(--sh) var(--sh) 0 var(--shadow);
+  display:flex;flex-direction:column}
+.p-head{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:var(--bw) solid var(--line)}
+.p-head .t{font-family:var(--mono);text-transform:uppercase;letter-spacing:.13em;font-size:11px;font-weight:700}
+.p-head .a{font-family:var(--mono);font-size:10px;color:var(--muted)}
+.p-body{padding:18px;flex:1}
+.up{color:var(--up)}.down{color:var(--down)}
+
+/* ════ GUARD — การ์ดเตือนก่อนเข้าไม้ ════ */
+.guard{border:var(--bw) solid var(--line);box-shadow:var(--sh) var(--sh) 0 var(--shadow);
+  display:grid;grid-template-columns:1.3fr 1fr;align-items:stretch;position:relative;overflow:hidden}
+.guard.danger{background:var(--danger-soft)}
+.guard.warn{background:var(--warn-soft)}
+.guard.clear{background:var(--lime-soft)}
+.guard .g-main{padding:26px 28px;border-right:var(--bw) solid var(--line)}
+.guard .g-flag{display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-weight:700;
+  text-transform:uppercase;letter-spacing:.08em;font-size:13px;border:2.5px solid var(--line);padding:7px 13px;background:var(--panel)}
+.guard.danger .g-flag{background:var(--danger);color:#fff}
+.guard.warn .g-flag{background:var(--gold);color:#0d0d0b}
+.guard.clear .g-flag{background:var(--lime);color:#0d0d0b}
+.guard .g-dot{width:11px;height:11px;border-radius:50%;background:currentColor;box-shadow:0 0 0 0 currentColor;animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(216,72,63,.5)}70%{box-shadow:0 0 0 10px rgba(216,72,63,0)}100%{box-shadow:0 0 0 0 rgba(216,72,63,0)}}
+.guard .g-verdict{font-family:var(--thai);font-weight:700;font-size:clamp(26px,3.4vw,40px);line-height:1.12;letter-spacing:-.01em;margin:16px 0 6px}
+.guard .g-sub{font-family:var(--thai);font-size:14px;color:var(--muted);line-height:1.65;max-width:46ch}
+.guard .g-event{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:18px;
+  border-top:var(--bw) solid var(--line);padding-top:16px}
+.guard .g-event .en{font-family:var(--thai);font-weight:700;font-size:16px}
+.guard .g-event .et{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.guard .g-side{padding:26px 26px;display:flex;flex-direction:column;justify-content:center;gap:18px}
+.cd-label{font-family:var(--thai);font-size:12px;color:var(--muted)}
+.cd{font-family:var(--mono);font-weight:700;font-size:clamp(34px,5vw,52px);line-height:1;letter-spacing:.01em;
+  display:flex;align-items:baseline;gap:4px;margin-top:6px}
+.cd .u{font-size:13px;color:var(--muted);font-weight:500;margin-right:6px}
+.g-stat{border:var(--bw) solid var(--line);background:var(--panel);display:grid;grid-template-columns:1fr 1fr}
+.g-stat div{padding:12px 14px}
+.g-stat div:first-child{border-right:2.5px solid var(--line)}
+.g-stat .sl{font-family:var(--thai);font-size:11px;color:var(--muted)}
+.g-stat .sv{font-family:var(--mono);font-weight:700;font-size:22px;line-height:1.1;margin-top:3px}
+
+/* legend of states */
+.states{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+.st{border:var(--bw) solid var(--line);padding:13px 15px;background:var(--panel);display:flex;gap:11px;align-items:flex-start}
+.st .chip{width:13px;height:13px;border:2px solid var(--line);flex-shrink:0;margin-top:3px}
+.st.r .chip{background:var(--danger)}
+.st.y .chip{background:var(--gold)}
+.st.g .chip{background:var(--lime)}
+.st .stt{font-family:var(--mono);font-weight:700;font-size:11px;letter-spacing:.05em}
+.st .std{font-family:var(--thai);font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.5}
+
+/* ── DXY MINI ── */
+.dxy-row{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:22px}
+.dxy-row .k{padding:18px}
+.dxy-row .k .kl{font-family:var(--thai);font-size:12px;color:var(--muted)}
+.dxy-row .k .kv{font-family:var(--mono);font-weight:700;font-size:28px;line-height:1.1;margin-top:8px;letter-spacing:-.02em}
+.dxy-row .k .kn{font-family:var(--thai);font-size:12px;color:var(--muted);margin-top:6px;line-height:1.55}
+
+/* ── CALENDAR ── */
+.cal-tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.fbtn{font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  border:2.5px solid var(--line);background:var(--panel);padding:8px 13px;cursor:pointer;transition:background .12s}
+.fbtn:hover{background:var(--hover)}
+.fbtn.on{background:var(--lime);color:#0d0d0b}
+.daygrp{margin-top:6px}
+.dayhd{font-family:var(--mono);text-transform:uppercase;letter-spacing:.14em;font-size:11px;font-weight:700;
+  color:var(--muted);padding:18px 2px 10px;display:flex;align-items:center;gap:10px}
+.dayhd::after{content:"";flex:1;height:2.5px;background:var(--line-soft)}
+.cal{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:12.5px}
+.cal td{padding:13px 14px;border-bottom:1px solid var(--line-soft);vertical-align:middle}
+.cal tr:last-child td{border-bottom:none}
+.cal tr.past{opacity:.42}
+.cal tr.next td{background:var(--lime-soft)}
+.cal tr.danger td{background:var(--danger-soft)}
+.cal .c-time{font-weight:700;white-space:nowrap;width:62px}
+.cal .c-name{font-family:var(--thai);font-weight:500;font-size:14px}
+.cal .c-name .cur{font-family:var(--mono);font-size:9.5px;color:var(--muted);letter-spacing:.05em;margin-left:6px;
+  border:1.5px solid var(--line-soft);padding:1px 5px;border-radius:3px}
+.cal .c-name .gld{border-color:var(--gold);color:var(--gold)}
+.cal .c-fp{color:var(--muted);white-space:nowrap}
+.cal .c-fp b{color:var(--ink);font-weight:700}
+.cal .c-win{white-space:nowrap}
+.cal .c-status{text-align:right;white-space:nowrap}
+.imp{display:inline-block;font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.05em;padding:3px 7px;border:2px solid var(--line)}
+.imp.high{background:var(--gold)}
+.imp.mid{background:var(--lime)}
+.imp.low{background:transparent;color:var(--muted);border-color:var(--line-soft)}
+.bar-inline{display:inline-block;height:9px;border:1.5px solid var(--line);vertical-align:middle;margin-right:8px}
+.pill{display:inline-block;font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.05em;
+  padding:4px 9px;border:2px solid var(--line);text-transform:uppercase}
+.pill.in{background:var(--danger);color:#fff}
+.pill.soon{background:var(--gold);color:#0d0d0b}
+.pill.up{background:var(--panel)}
+.pill.done{background:transparent;color:var(--muted);border-color:var(--line-soft)}
+.news-note{font-family:var(--thai);font-size:13px;color:var(--muted);margin-top:18px;line-height:1.7;
+  border-left:var(--bw) solid var(--gold);padding-left:14px}
+
+@media(max-width:1080px){
+  .h-spacer{display:none}
+  .h-price{min-width:0;flex:1}
+  .h-burger{display:flex}
+  .h-nav{position:absolute;top:100%;left:-2.5px;right:-2.5px;flex-direction:column;background:var(--panel);
+    border:var(--bw) solid var(--line);box-shadow:var(--sh) var(--sh) 0 var(--shadow);display:none;z-index:90}
+  header.hdr.open .h-nav{display:flex}
+  .h-nav a{border-left:none;border-bottom:var(--bw) solid var(--line);justify-content:flex-start;padding:16px 22px;min-height:54px}
+  .h-nav a:last-child{border-bottom:none}
+  .guard{grid-template-columns:1fr}
+  .guard .g-main{border-right:none;border-bottom:var(--bw) solid var(--line)}
+  .states{grid-template-columns:1fr}
+  .dxy-row{grid-template-columns:1fr}
+  .cal .c-fp{display:none}
+}
+@media(max-width:560px){
+  .h-brand{font-size:18px;padding:0 16px}
+  .h-price .pv{font-size:18px}
+  .cal .c-win{display:none}
+}
+</style>
+</head>
+<body>
+<canvas id="dots"></canvas>
+
+<!-- HEADER -->
+<div class="wrap topbar">
+  <header class="hdr" id="hdr">
+    <div class="h-brand"><span class="goldcandle"><i class="c1"></i><i class="c2"></i><i class="c3"></i></span><a href="index.html" style="color:inherit">GOLDJRNL</a></div>
+    <div class="h-price">
+      <span class="tk">XAU/USD</span>
+      <span class="pv">2,387.40 <span class="up">▲0.62%</span></span>
+    </div>
+    <div class="h-spacer"></div>
+    <nav class="h-nav">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="analytics.html">Analytics</a>
+      <a href="stats.html">Stats</a>
+      <a class="thai active">ปฏิทินข่าว</a>
+      <a class="thai" href="coach.html">โค้ช AI</a>
+      <a class="home" href="index.html" title="หน้าหลัก" aria-label="หน้าหลัก"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 11 L12 4 L21 11"/><path d="M5 9.5 V20 H19 V9.5"/><path d="M10 20 V14 H14 V20"/></svg></a>
+    </nav>
+    <div class="h-toggle" id="modeBtn" title="สลับโหมดมืด/สว่าง">🌙</div>
+    <div class="h-burger" id="burger"><span></span><span></span><span></span></div>
+  </header>
+</div>
+
+<!-- PAGE TITLE -->
+<div class="wrap dash-top">
+  <div>
+    <h1>ปฏิทิน<em>ข่าว</em></h1>
+    <div class="sub">ข่าวที่กระทบทอง XAU/USD &amp; DXY — เตือนก่อนเข้าไม้ · นับถอยหลังสด · เวลา GMT+7</div>
+  </div>
+  <div class="when" id="clock">⦿ --:--:-- GMT+7</div>
+</div>
+
+<!-- ════ 01 GUARD ════ -->
+<section class="wrap sec">
+  <div class="sec-head">
+    <h2>เข้าไม้ได้ไหม<em> ตอนนี้</em></h2>
+    <span class="sec-num">[ 01 — เตือนก่อนเข้า ]</span>
+  </div>
+
+  <div class="guard" id="guard"><!-- JS render --></div>
+
+  <div class="states">
+    <div class="st r"><span class="chip"></span><div><div class="stt">ห้ามเข้า</div><div class="std">อยู่ใน ±30 นาทีของข่าว HIGH — ราคาเหวี่ยง สเปรดถ่าง win rate ของคุณตกเหลือ 41%</div></div></div>
+    <div class="st y"><span class="chip"></span><div><div class="stt">ระวัง</div><div class="std">มีข่าว HIGH ใน 2 ชม.ข้างหน้า — วางแผน/ลดไซซ์ หรือรอข่าวผ่านก่อน</div></div></div>
+    <div class="st g"><span class="chip"></span><div><div class="stt">โล่ง</div><div class="std">ไม่มีข่าวใหญ่ใกล้ ๆ — เทรดตามแผนปกติได้ win rate ฐาน 71%</div></div></div>
+  </div>
+</section>
+
+<!-- ════ 02 DXY ════ -->
+<section class="wrap sec">
+  <div class="sec-head">
+    <h2>DXY<em> วันนี้</em></h2>
+    <span class="sec-num">[ 02 — ดอลลาร์ ]</span>
+  </div>
+  <div class="dxy-row">
+    <div class="panel k"><span class="kl">DXY ตอนนี้</span><span class="kv" id="dxyVal">104.92 <span class="down" style="font-size:13px">▼0.18%</span></span><span class="kn">ทองมักวิ่ง<b> สวนทาง</b> DXY — DXY ลง = ทองมีแรงหนุน</span></div>
+    <div class="panel k"><span class="kl">US10Y (บอนด์ยีลด์)</span><span class="kv" id="us10y">4.31% <span class="down" style="font-size:13px">▼0.04</span></span><span class="kn">ยีลด์ลงหนุนทอง — จับคู่ดูกับ DXY</span></div>
+    <div class="panel k"><span class="kl">ความสัมพันธ์ทอง–DXY (30 วัน)</span><span class="kv down" id="corr">−0.82</span><span class="kn">ติดลบสูง = สวนทางกันชัด ใช้ DXY นำทิศทองได้</span></div>
+  </div>
+</section>
+
+<!-- ════ 03 CALENDAR ════ -->
+<section class="wrap sec">
+  <div class="sec-head">
+    <h2>ตารางข่าว<em> ที่ต้องจับตา</em></h2>
+    <span class="sec-num">[ 03 — ปฏิทิน ]</span>
+  </div>
+
+  <div class="cal-tools">
+    <button class="fbtn on" data-f="all">ทั้งหมด</button>
+    <button class="fbtn" data-f="high">เฉพาะ HIGH</button>
+    <button class="fbtn" data-f="upcoming">ยังไม่ออก</button>
+  </div>
+
+  <div class="panel">
+    <div class="p-head"><span class="t">ปฏิทินข่าว · กระทบทอง &amp; DXY</span><span class="a">forecast / previous · ผลต่อทองจากสถิติคุณ</span></div>
+    <div class="p-body" style="padding:6px 18px 10px" id="calBody"><!-- JS render --></div>
+  </div>
+
+  <div class="news-note th">
+    <b>กฎเตือน:</b> ระบบจะขึ้น <b>ห้ามเข้า</b> อัตโนมัติเมื่อใกล้ข่าว HIGH (CPI / NFP / FOMC) ±30 นาที เพราะสถิติของคุณ
+    win rate ตกเหลือ 41% ในช่วงนี้ เทียบ 71% ช่วงปกติ — แนะนำรอ 15–30 นาทีให้ราคานิ่งหลังข่าวก่อนเข้าไม้
+  </div>
+</section>
+
+<script>
+// ════════ MOCK DATA — ข่าว anchor กับเวลาโหลด เพื่อให้นับถอยหลังจริง ════════
+const M = 60000, H = 3600000;
+const base = Date.now();
+// goldWin = win rate ของไม้ที่เคยเทรดรอบข่าวนี้ (จากสถิติ journal) ; dir = ทิศที่ทองมักไป
+const EVENTS = [
+  { dt: base - 5.2*H,  name:'US PPI m/m',            cur:'USD', impact:'mid',  fc:'0.2%',   pv:'0.3%',  goldWin:54, gold:true },
+  { dt: base - 2.1*H,  name:'Unemployment Claims',   cur:'USD', impact:'mid',  fc:'232K',   pv:'229K',  goldWin:58, gold:true },
+  { dt: base - 40*M,   name:'Fed Speech (Powell)',   cur:'USD', impact:'mid',  fc:'—',      pv:'—',     goldWin:49, gold:true },
+  { dt: base + 18*M,   name:'US Core CPI m/m',       cur:'USD', impact:'high', fc:'0.3%',   pv:'0.4%',  goldWin:36, gold:true },
+  { dt: base + 18*M,   name:'US CPI y/y',            cur:'USD', impact:'high', fc:'3.1%',   pv:'3.3%',  goldWin:38, gold:true },
+  { dt: base + 4.4*H,  name:'FOMC Rate Decision',    cur:'USD', impact:'high', fc:'5.50%',  pv:'5.50%', goldWin:45, gold:true },
+  { dt: base + 4.9*H,  name:'FOMC Press Conference', cur:'USD', impact:'high', fc:'—',      pv:'—',     goldWin:43, gold:true },
+  { dt: base + 23*H,   name:'Non-Farm Payrolls',     cur:'USD', impact:'high', fc:'185K',   pv:'206K',  goldWin:39, gold:true },
+  { dt: base + 23*H,   name:'Unemployment Rate',     cur:'USD', impact:'high', fc:'4.0%',   pv:'4.0%',  goldWin:41, gold:true },
+  { dt: base + 26*H,   name:'ECB President Speaks',  cur:'EUR', impact:'mid',  fc:'—',      pv:'—',     goldWin:52, gold:false },
+  { dt: base + 30*H,   name:'US Retail Sales m/m',   cur:'USD', impact:'mid',  fc:'0.3%',   pv:'0.1%',  goldWin:55, gold:true },
+  { dt: base + 48*H,   name:'UoM Consumer Sentiment',cur:'USD', impact:'low',  fc:'69.4',   pv:'69.1',  goldWin:63, gold:true },
+];
+EVENTS.sort((a,b)=> a.dt-b.dt);
+
+// ════════ helpers ════════
+const pad = n => String(n).padStart(2,'0');
+function fmtTime(ts){ const d=new Date(ts); return pad(d.getHours())+':'+pad(d.getMinutes()); }
+function dayKey(ts){ const d=new Date(ts); return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate(); }
+function dayLabel(ts){
+  const d=new Date(ts), now=new Date();
+  const diff = Math.round((dayKey(ts)===dayKey(now.getTime())?0
+    : (new Date(d.getFullYear(),d.getMonth(),d.getDate()) - new Date(now.getFullYear(),now.getMonth(),now.getDate()))/86400000));
+  const TH=['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัส','ศุกร์','เสาร์'];
+  if(diff===0) return 'วันนี้';
+  if(diff===1) return 'พรุ่งนี้';
+  return TH[d.getDay()]+' '+pad(d.getDate())+'/'+pad(d.getMonth()+1);
+}
+
+// ════════ 01 — GUARD logic ════════
+function classify(now){
+  // หา HIGH event ที่ governing สถานะ
+  for(const e of EVENTS){
+    if(e.impact!=='high') continue;
+    const min = (e.dt-now)/60000;
+    if(min>=-15 && min<=30) return { state:'danger', e };   // อยู่ในหน้าต่างข่าว
+  }
+  for(const e of EVENTS){
+    if(e.impact!=='high') continue;
+    const min = (e.dt-now)/60000;
+    if(min>30 && min<=120) return { state:'warn', e };
+  }
+  // next high ใด ๆ ในอนาคต (ไว้โชว์ countdown ตอนโล่ง)
+  const nextHigh = EVENTS.find(e=> e.impact==='high' && e.dt>now);
+  return { state:'clear', e:nextHigh };
+}
+
+const VERDICT = {
+  danger:{ flag:'🔴 ห้ามเข้า', title:'หยุดก่อน — กำลังจะมีข่าวแรง', stat:['41%','71%'] },
+  warn:  { flag:'🟡 ระวัง',    title:'มีข่าว HIGH กำลังมา — เตรียมแผน', stat:['41%','71%'] },
+  clear: { flag:'🟢 โล่ง',     title:'เข้าไม้ตามแผนได้ตามปกติ', stat:['71%','—'] },
+};
+
+function renderGuard(now){
+  const { state, e } = classify(now);
+  const v = VERDICT[state];
+  const g = document.getElementById('guard');
+  g.className = 'guard '+state;
+  const sub = {
+    danger:`ราคา XAU/USD เหวี่ยงแรงและสเปรดถ่างรอบข่าวนี้ — ถ้าจะเทรด รอ 15–30 นาทีให้ราคานิ่งหลังข่าวออกก่อน`,
+    warn:`ยังพอมีเวลา — ปิด/ลดไซซ์ไม้ที่ค้าง ตั้ง alert แล้วรอจังหวะหลังข่าว หรือเข้าเฉพาะแผนที่รับ volatility ได้`,
+    clear:`ไม่มีข่าว HIGH ใกล้ ๆ — เดินตามระบบได้ตามปกติ จับตา DXY ประกอบทิศทาง`,
+  }[state];
+  const evLine = e ? `<div class="g-event">
+      <span class="imp ${e.impact}">${e.impact.toUpperCase()}</span>
+      <span class="en">${e.name}</span>
+      <span class="et">${dayLabel(e.dt)} · ${fmtTime(e.dt)} น. · win ${e.goldWin}%</span>
+    </div>` : '';
+  g.innerHTML = `
+    <div class="g-main">
+      <span class="g-flag">${v.flag}</span>
+      <div class="g-verdict">${v.title}</div>
+      <div class="g-sub">${sub}</div>
+      ${evLine}
+    </div>
+    <div class="g-side">
+      <div>
+        <div class="cd-label">${state==='clear' ? 'ข่าว HIGH ถัดไปอีก' : 'ข่าวกำลังจะออกในอีก'}</div>
+        <div class="cd" id="cd">—</div>
+      </div>
+      <div class="g-stat">
+        <div><div class="sl">win rate ช่วงนี้</div><div class="sv ${state==='clear'?'up':'down'}">${v.stat[0]}</div></div>
+        <div><div class="sl">${state==='clear'?'สถานะ':'เทียบช่วงปกติ'}</div><div class="sv ${state==='clear'?'up':'up'}">${v.stat[1]}</div></div>
+      </div>
+    </div>`;
+  return e;
+}
+
+function renderCountdown(target, now){
+  const el = document.getElementById('cd');
+  if(!el) return;
+  if(!target){ el.textContent='ไม่มีข่าวใหญ่'; el.style.fontSize='26px'; return; }
+  let s = Math.max(0, Math.round((target-now)/1000));
+  const hh=Math.floor(s/3600), mm=Math.floor(s%3600/60), ss=s%60;
+  el.innerHTML = (hh>0?`${pad(hh)}<span class="u">ชม.</span>`:'')
+    + `${pad(mm)}<span class="u">น.</span>${pad(ss)}<span class="u">วิ</span>`;
+}
+
+// ════════ 03 — CALENDAR ════════
+let FILTER='all';
+function renderCal(now){
+  const list = EVENTS.filter(e=>{
+    if(FILTER==='high') return e.impact==='high';
+    if(FILTER==='upcoming') return e.dt>now;
+    return true;
+  });
+  // governing next-high สำหรับไฮไลต์
+  const guard = classify(now);
+  const groups = {};
+  list.forEach(e=>{ (groups[dayKey(e.dt)] ||= []).push(e); });
+  let html='';
+  for(const k of Object.keys(groups)){
+    const evs = groups[k];
+    html += `<div class="daygrp"><div class="dayhd">${dayLabel(evs[0].dt)}</div><table class="cal"><tbody>`;
+    evs.forEach(e=>{
+      const past = e.dt < now;
+      const min = (e.dt-now)/60000;
+      let pill, rowcls='';
+      if(past){ pill='<span class="pill done">ออกแล้ว</span>'; }
+      else if(min<=30 && e.impact==='high'){ pill='<span class="pill in">ใกล้ข่าว</span>'; rowcls='danger'; }
+      else if(min<=120 && e.impact==='high'){ pill='<span class="pill soon">เร็ว ๆ นี้</span>'; }
+      else { pill=`<span class="pill up">อีก ${min>=60?Math.round(min/60)+' ชม.':Math.round(min)+' น.'}</span>`; }
+      if(!rowcls && guard.e && e===guard.e) rowcls='next';
+      const winColor = e.goldWin>=50?'var(--lime)':'var(--down)';
+      html += `<tr class="${past?'past':''} ${rowcls}">
+        <td class="c-time">${fmtTime(e.dt)}</td>
+        <td class="c-name">${e.name}<span class="cur ${e.gold?'gld':''}">${e.gold?'XAU':e.cur}</span></td>
+        <td><span class="imp ${e.impact}">${e.impact.toUpperCase()}</span></td>
+        <td class="c-fp">คาด <b>${e.fc}</b> · ก่อน ${e.pv}</td>
+        <td class="c-win"><span class="bar-inline" style="width:${e.goldWin*0.6}px;background:${winColor}"></span>${e.goldWin}%</td>
+        <td class="c-status">${pill}</td>
+      </tr>`;
+    });
+    html += '</tbody></table></div>';
+  }
+  document.getElementById('calBody').innerHTML = html || '<div class="th" style="padding:30px;color:var(--muted)">ไม่มีข่าวตามตัวกรองนี้</div>';
+}
+
+document.querySelectorAll('.fbtn').forEach(b=> b.addEventListener('click',()=>{
+  document.querySelectorAll('.fbtn').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); FILTER=b.dataset.f; renderCal(Date.now());
+}));
+
+// ════════ TICK ════════
+let cdTarget=null;
+function tick(){
+  const now = Date.now();
+  cdTarget = renderGuard(now);
+  renderCountdown(cdTarget ? cdTarget.dt : null, now);
+  const d=new Date();
+  document.getElementById('clock').textContent = `⦿ ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())} GMT+7`;
+}
+renderCal(Date.now());
+tick();
+setInterval(()=>{
+  tick();
+  // re-render calendar เบา ๆ ทุก 20 วิ เพื่ออัปเดต pill/ไฮไลต์
+  if(new Date().getSeconds()%20===0) renderCal(Date.now());
+}, 1000);
+
+// ════════ โหมดมืด / สว่าง ════════
+(() => {
+  const btn = document.getElementById('modeBtn');
+  const apply = dark => {
+    document.body.classList.toggle('dark', dark);
+    btn.textContent = dark ? '☀️' : '🌙';
+    try { localStorage.setItem('gj-theme', dark ? 'dark' : 'light'); } catch (e) {}
+  };
+  apply((() => { try { return localStorage.getItem('gj-theme') === 'dark'; } catch (e) { return false; } })());
+  btn.addEventListener('click', () => apply(!document.body.classList.contains('dark')));
+
+  const hdr = document.getElementById('hdr'), burger = document.getElementById('burger');
+  burger.addEventListener('click', () => hdr.classList.toggle('open'));
+  hdr.querySelectorAll('.h-nav a').forEach(a => a.addEventListener('click', () => hdr.classList.remove('open')));
+})();
+
+// ════════ ลูกเล่นเมาส์ (dot grid) ════════
+(() => {
+  const canvas = document.getElementById('dots');
+  const ctx = canvas.getContext('2d');
+  const GAP = 26, RADIUS = 150, PUSH = 16, CONNECT = 46;
+  let dots = [], w = 0, h = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const mouse = { x: -9999, y: -9999 };
+  function build() {
+    w = window.innerWidth; h = window.innerHeight;
+    canvas.width = w * dpr; canvas.height = h * dpr;
+    canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    dots = [];
+    for (let y = GAP / 2; y < h; y += GAP)
+      for (let x = GAP / 2; x < w; x += GAP)
+        dots.push({ ox: x, oy: y, x, y });
+  }
+  window.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+  window.addEventListener('mouseleave', () => { mouse.x = mouse.y = -9999; });
+  window.addEventListener('resize', build);
+  function render() {
+    ctx.clearRect(0, 0, w, h);
+    const dark = document.body.classList.contains('dark');
+    const BASE = dark ? [242, 242, 238] : [13, 13, 11];
+    const NEAR = [194, 245, 66];
+    const lineRGB = dark ? '194,245,66' : '13,13,11';
+    const baseAlpha = dark ? 0.10 : 0.16;
+    const active = [];
+    for (const d of dots) {
+      const dx = d.ox - mouse.x, dy = d.oy - mouse.y;
+      const dist = Math.hypot(dx, dy);
+      let tx = d.ox, ty = d.oy, f = 0;
+      if (dist < RADIUS) {
+        f = 1 - dist / RADIUS;
+        const ang = Math.atan2(dy, dx);
+        tx = d.ox + Math.cos(ang) * f * PUSH;
+        ty = d.oy + Math.sin(ang) * f * PUSH;
+      }
+      d.x += (tx - d.x) * 0.15;
+      d.y += (ty - d.y) * 0.15;
+      d.f = f;
+      if (f > 0) active.push(d);
+    }
+    ctx.lineWidth = 1;
+    for (let i = 0; i < active.length; i++) {
+      const a = active[i];
+      for (let j = i + 1; j < active.length; j++) {
+        const b = active[j];
+        const len = Math.hypot(a.x - b.x, a.y - b.y);
+        if (len < CONNECT) {
+          const near = (a.f + b.f) / 2, fade = 1 - len / CONNECT;
+          ctx.strokeStyle = `rgba(${lineRGB},${near * fade * 0.5})`;
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        }
+      }
+    }
+    if (mouse.x > -9999) {
+      for (const d of active) {
+        ctx.strokeStyle = `rgba(120,160,20,${d.f * d.f * 0.5})`;
+        ctx.beginPath(); ctx.moveTo(mouse.x, mouse.y); ctx.lineTo(d.x, d.y); ctx.stroke();
+      }
+    }
+    for (const d of dots) {
+      const t = d.f, r = 1.1 + t * 2.4;
+      const alpha = baseAlpha + t * 0.7;
+      const cr = Math.round(BASE[0] + (NEAR[0] - BASE[0]) * t);
+      const cg = Math.round(BASE[1] + (NEAR[1] - BASE[1]) * t);
+      const cb = Math.round(BASE[2] + (NEAR[2] - BASE[2]) * t);
+      if (t > 0) { ctx.shadowBlur = t * 12; ctx.shadowColor = `rgba(194,245,66,${t})`; }
+      else { ctx.shadowBlur = 0; }
+      ctx.fillStyle = `rgba(${cr},${cg},${cb},${alpha})`;
+      ctx.beginPath(); ctx.arc(d.x, d.y, r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.shadowBlur = 0;
+    requestAnimationFrame(render);
+  }
+  build(); render();
+})();
+</script>
+</body>
+</html>
